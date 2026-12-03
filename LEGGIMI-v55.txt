@@ -1,6 +1,0 @@
-Zaino Hero v55 — Copertina album unica
-
-- Eliminato del tutto lo “stile album” legato al genere/personaggio: la copertina è sempre la stessa per tutti.
-- (v53) Missioni segrete ~20%, percentuali figurine 55/26/13/6, etichette ruota sempre leggibili.
-
-Aggiornamento: sostituire sul server tutti i file contenuti nella cartella zaino (compresa bg).

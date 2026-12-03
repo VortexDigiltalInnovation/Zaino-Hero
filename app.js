@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '55';
+const APP_VERSION = '56';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -4025,9 +4025,6 @@ function openKidDialog(id) {
   $('kid-name').value = k ? k.name : ''; $('kid-cls').value = k ? (k.cls === '-' ? '' : k.cls) : '';
   const used = kids.list.map((x) => x.avatar);
   const pick = k ? k.avatar : (AVATARS.find((a) => !used.includes(a)) || AVATARS[kids.list.length % AVATARS.length]);
-  const genderFromAvatar = (() => { const bot = ZH_BOTS[pick]; return bot ? (bot.g === 'f' ? 'female' : bot.g === 'm' ? 'male' : 'neutral') : 'neutral'; })();
-  const genderShow = (k && ['male', 'female'].includes(k.gender)) ? k.gender : genderFromAvatar;
-  document.querySelectorAll('input[name="kid-gender"]').forEach(r => { r.checked = r.value === genderShow; });
   $('kid-avatars').innerHTML = zhAvatarPick('kid-avatar', pick);
   const th = k ? k.theme : DEFAULT_THEME;
   $('kid-themes').innerHTML = themePickerHtml('kid-theme', th);
@@ -4047,7 +4044,8 @@ $('kid-form').addEventListener('submit', (e) => {
   const avatar = sel && AVATARS.includes(sel.value) ? sel.value : AVATARS[0];
   const tsel = document.querySelector('input[name="kid-theme"]:checked');
   const theme = splitTheme ? (tsel && THEMES.some((t) => t.id === tsel.value) ? tsel.value : DEFAULT_THEME) : (ZH_BOT_THEME[avatar] || DEFAULT_THEME);
-  const gsel = document.querySelector('input[name="kid-gender"]:checked'); const gender = gsel ? gsel.value : 'neutral';
+  const bot = ZH_BOTS[avatar];
+  const gender = bot ? (bot.g === 'f' ? 'female' : bot.g === 'm' ? 'male' : 'neutral') : 'neutral';
   if (kidEditId) {
     const k = kids.list.find((x) => x.id === kidEditId); if (!k) return;
     Object.assign(k, { name, cls, avatar, theme, gender });
@@ -4648,10 +4646,4 @@ document.addEventListener('change', (e) => {
   const tn = t.name === 'kid-avatar' ? 'kid-theme' : 'g-theme';
   const r = document.querySelector('input[name="' + tn + '"][value="' + th + '"]'); if (r) r.checked = true;
   if (t.name === 'g-avatar') { guide.theme = th; document.documentElement.dataset.theme = th; }
-  if (t.name === 'kid-avatar') {
-    const bot = ZH_BOTS[t.value];
-    const g = bot ? (bot.g === 'f' ? 'female' : bot.g === 'm' ? 'male' : 'neutral') : 'neutral';
-    const gr = document.querySelector('input[name="kid-gender"][value="' + g + '"]');
-    if (gr) gr.checked = true;
-  }
 });

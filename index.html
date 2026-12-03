@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero">
-<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="styles.css?v=56">
 </head>
 <body>
 
@@ -188,7 +188,7 @@
       </div>
     </div></details>
     <details class="card acc"><summary><h3>🦸 Personaggio e tema</h3></summary><div class="stack acc-body">
-      <p class="muted small">Di solito sfondo, colori e stile dell'album seguono da soli il personaggio scelto.</p>
+      <p class="muted small">Di solito sfondo e colori seguono da soli il personaggio scelto.</p>
       <label class="row gap small auto-add"><input type="checkbox" id="set-split"> <span>Scegli personaggio e tema separatamente</span></label>
       <button class="btn btn-soft" id="set-reset-hero" type="button">↺ Ripristina il personaggio</button>
     </div></details>
@@ -380,11 +380,6 @@
     <label class="field"><span class="small muted">Nome</span><input id="kid-name" type="text" maxlength="30" required></label>
     <label class="field"><span class="small muted">Classe (es. 3ª B)</span><input id="kid-cls" type="text" maxlength="10"></label>
     <fieldset class="avatar-pick"><legend class="small muted">Personaggio (icona)</legend><div id="kid-avatars" class="row gap wrapflex"></div></fieldset>
-    <fieldset class="avatar-pick"><legend class="small muted">Stile dell'album <span class="muted">(segue il personaggio)</span></legend><div class="row gap wrapflex" id="kid-gender">
-      <label class="gender-opt"><input type="radio" name="kid-gender" value="male"><span>🤖 Maschile</span></label>
-      <label class="gender-opt"><input type="radio" name="kid-gender" value="female"><span>🦋 Femminile</span></label>
-      <label class="gender-opt"><input type="radio" name="kid-gender" value="neutral"><span>✨ Neutro</span></label>
-    </div></fieldset>
     <fieldset id="kid-theme-box" class="avatar-pick hidden"><legend class="small muted">Sfondo e colori</legend><div id="kid-themes" class="row gap wrapflex"></div></fieldset>
     <label class="field" id="kid-from-box"><span class="small muted">Come iniziare</span><select id="kid-from"></select></label>
     <div class="row gap wrapflex">
@@ -548,6 +543,6 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>
