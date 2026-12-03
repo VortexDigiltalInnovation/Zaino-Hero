@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '52';
+const APP_VERSION = '53';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -553,7 +553,7 @@ const STICKER_THEMES = [
   { id: 'la', name: 'Mestieri', emoji: '🧑‍🔧', items: ['🧑‍🚒', '🧑‍⚕️', '🧑‍🍳', '🧑‍🌾', '🧑‍🔧', '🧑‍🏫', '🧑‍🔬', '🧑‍🎨', '🧑‍✈️', '👮', '💂', '🕵️', '👷', '🧑‍💻', '🧑‍🎤', '🧑‍⚖️', '🧑‍🏭', '🧑‍💼'] },
   { id: 'fe', name: 'Feste', emoji: '🎄', items: ['🎄', '🎅', '🤶', '🐣', '🥚', '🎆', '🎇', '🧨', '🎏', '🎐', '🕯️', '🎀', '💝', '🦃', '🍬', '🧧', '🎎', '🪅'] }
 ];
-const RARITY = { c: { name: 'Comune', color: '#94a3b8', w: 60 }, r: { name: 'Raro', color: '#38bdf8', w: 25 }, e: { name: 'Epico', color: '#c084fc', w: 11 }, l: { name: 'Leggendario', color: '#fbbf24', w: 4 } };
+const RARITY = { c: { name: 'Comune', color: '#94a3b8', w: 55 }, r: { name: 'Raro', color: '#38bdf8', w: 26 }, e: { name: 'Epico', color: '#c084fc', w: 13 }, l: { name: 'Leggendario', color: '#fbbf24', w: 6 } };
 const LEGENDARY = [
 {id:'chaos-dragon',name:'Drago del Caos',emoji:'🐉',desc:'Ha incendiato tre tostapane per allenarsi. Non chiedergli perché.'},
 {id:'diamond-owl',name:'Gufo Diamante',emoji:'🦉',desc:'Vede il futuro, ma solo l’orario della ricreazione.'},
@@ -1437,7 +1437,7 @@ function openMission() {
   if (!left.length) { toast('Lo zaino è già pronto! 🎉'); return; }
   mission.queue = left.slice(); mission.cur = left[0]; stopMissionTimer();
   renderMission(); openDialog($('dlg-mission'));
-  if (Math.random() < 0.09) { const sm = SECRET_MISSIONS[Math.floor(Math.random()*SECRET_MISSIONS.length)]; $('secret-mission-title').textContent=sm.title; $('secret-mission-text').textContent=sm.text; $('secret-mission-emoji').textContent=sm.emoji; openDialog($('dlg-secret-mission')); }
+  if (Math.random() < 0.20) { const sm = SECRET_MISSIONS[Math.floor(Math.random()*SECRET_MISSIONS.length)]; $('secret-mission-title').textContent=sm.title; $('secret-mission-text').textContent=sm.text; $('secret-mission-emoji').textContent=sm.emoji; openDialog($('dlg-secret-mission')); }
 }
 function stopMissionTimer() {
   clearInterval(mission.tick); mission.tick = null; mission.timerOn = false;
@@ -1714,9 +1714,10 @@ const wheelShort = (p) => {
   if (w.length <= 4 && words[1]) w += ' ' + words[1];
   return `${TYPE_EMOJI[p.type] || '🎁'} ${w.slice(0, 12)}`;
 };
-function renderWheelLabels() {
+function renderWheelLabels(offset = 0) {
+  const off = ((offset % 360) + 360) % 360;
   $('wheel-labels').innerHTML = wheelSlices.map((prize, i) =>
-    (() => { const t = wheelShort(prize), sp = t.indexOf(' '); return `<span class="wheel-label" style="--angle:${i * 36}deg;--counter:${-i * 36}deg"><i>${esc(t.slice(0, sp))}</i><b>${esc(t.slice(sp + 1))}</b></span>`; })()).join('');
+    (() => { const t = wheelShort(prize), sp = t.indexOf(' '); return `<span class="wheel-label" style="--angle:${i * 36}deg;--counter:${-(i * 36 + off)}deg"><i>${esc(t.slice(0, sp))}</i><b>${esc(t.slice(sp + 1))}</b></span>`; })()).join('');
 }
 function showWheelCoupon(date, prize) {
   $('coupon-prize').textContent = prize.title;
@@ -1796,7 +1797,6 @@ function openWheel() {
   if (!draw && (!p.total || p.pct !== 100)) return;
   activeWheelDate = date;
   wheelSlices = layoutFor(date);
-  renderWheelLabels();
   const wheel = $('prize-wheel');
   wheel.style.transition = 'none';
   wheel.style.transform = 'rotate(0deg)';
@@ -1806,9 +1806,12 @@ function openWheel() {
   if (draw) {
     const prize = prizeFromDraw(draw);
     const index = Math.max(0, wheelSlices.findIndex((item) => item.id === draw.prizeId));
-    wheel.style.transform = `rotate(${(360 - index * 36) % 360}deg)`;
+    const rot = (360 - index * 36) % 360;
+    wheel.style.transform = `rotate(${rot}deg)`;
+    renderWheelLabels(rot);
     showWheelCoupon(date, prize);
   } else {
+    renderWheelLabels(0);
     $('btn-spin').disabled = false;
     $('btn-spin').textContent = 'Fai girare la ruota';
     $('btn-spin').classList.remove('hidden');
@@ -1841,15 +1844,18 @@ $('btn-spin').onclick = () => {
   $('btn-spin').textContent = 'La ruota gira…';
   $('wheel-message').textContent = 'Vediamo cosa hai vinto…';
   const wheel = $('prize-wheel');
-  const stopAt = 360 * 5 + ((360 - index * 36) % 360);
+  const finalRot = (360 - index * 36) % 360;
+  const stopAt = 360 * 5 + finalRot;
   wheel.style.transition = 'none';
   wheel.style.transform = 'rotate(0deg)';
+  renderWheelLabels(0);
   void wheel.offsetWidth;
   wheel.style.transition = '';
   wheel.style.transform = `rotate(${stopAt}deg)`;
   const reducedMotion = calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   setTimeout(() => {
     wheelBusy = false;
+    renderWheelLabels(finalRot);
     showWheelCoupon(date, prize);
     render();
     confetti();
