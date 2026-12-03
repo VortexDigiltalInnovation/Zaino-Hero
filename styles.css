@@ -1171,3 +1171,76 @@ h1,h2,h3{text-shadow:0 1px 2px #0007}
 
 html .album-intro .ai-front::before,html .album-intro .ai-front::after{display:none!important}
 html[data-theme] .album-intro[data-gender] .ai-front,html[data-theme] .album-intro .ai-front{background-position:center!important;background-size:cover!important}
+
+/* ========== Edizione Natale ========== */
+html.xmas-edition{
+  --ind:#c41e3a;
+  --ind2:#f87171;
+  --ok:#22c55e;
+  --warn:#fbbf24;
+}
+html.xmas-edition body{
+  background:
+    radial-gradient(900px 420px at 50% -160px, #3b1219 0, transparent 70%),
+    radial-gradient(600px 300px at 90% 10%, #14532d44 0, transparent 55%),
+    var(--bg);
+}
+html.xmas-edition .brand h1{
+  background:linear-gradient(90deg,#fca5a5,#fde68a,#86efac);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html.xmas-edition .xmas-tag{
+  display:inline-block;margin-left:6px;font-size:.72rem;font-weight:800;
+  vertical-align:middle;padding:2px 8px;border-radius:999px;
+  background:linear-gradient(135deg,#c41e3a,#165b33);color:#fff;
+  -webkit-background-clip:border-box;background-clip:border-box;
+  box-shadow:0 2px 8px #0006;
+}
+html.xmas-edition .topbar{
+  border-bottom-color:#7f1d1d;
+  box-shadow:0 4px 18px #3b0a0a66;
+}
+html.xmas-edition .btn-gold{
+  background:linear-gradient(135deg,#b91c1c,#166534);
+  border-color:#fde68a88;
+}
+html.xmas-edition .btn-primary{
+  background:linear-gradient(135deg,#991b1b,#14532d);
+}
+html.xmas-edition .card{
+  border-color:#4a2c2c;
+}
+/* Neve leggera in alto */
+html.xmas-edition body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff8, transparent),
+    radial-gradient(2px 2px at 30% 60%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 50% 30%, #fff7, transparent),
+    radial-gradient(2px 2px at 70% 80%, #fff5, transparent),
+    radial-gradient(1.5px 1.5px at 85% 15%, #fff8, transparent),
+    radial-gradient(2px 2px at 20% 85%, #fff5, transparent),
+    radial-gradient(1.5px 1.5px at 60% 50%, #fff6, transparent);
+  background-size:100% 100%;
+  animation:xmasSnow 12s linear infinite;
+  opacity:.55;
+}
+@keyframes xmasSnow{
+  0%{transform:translateY(0)}
+  100%{transform:translateY(12px)}
+}
+@media (prefers-reduced-motion:reduce){
+  html.xmas-edition body::after{animation:none}
+}
+/* Slot album Natale un filo più festivo */
+html.xmas-edition .sticker.rnx,
+html.xmas-edition .pcard.rnx{box-shadow:0 0 0 1px #fde68a44}
+.sc-nx .cf-scene{background:
+  radial-gradient(1.2cqw 1.2cqw at 18% 18%,#fff,transparent),
+  radial-gradient(1cqw 1cqw at 72% 22%,#fff,transparent),
+  radial-gradient(1.1cqw 1.1cqw at 50% 12%,#ffe08a,transparent),
+  radial-gradient(1cqw 1cqw at 86% 55%,#fff,transparent),
+  radial-gradient(1cqw 1cqw at 22% 62%,#fff,transparent),
+  linear-gradient(180deg,#1a3a2a 0%,#0f2418 55%,#3b1219 100%)}
+.sc-nx .cf-scene::before{top:10%;left:12%;width:14cqw;height:14cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,#ffd84d 55%,#c41e3a);box-shadow:0 0 6cqw #fbbf2466}
+.sc-nx .cf-scene::after{height:28%;background:repeating-linear-gradient(90deg,#c41e3a 0 6cqw,#165b33 6cqw 12cqw);opacity:.85}

@@ -1,0 +1,10 @@
+Zaino Hero v57 — Edizione Natale 🎄
+
+- Nuovo album «Natale» con 28 figurine speciali a tema (alberi, Babbo, renne, neve, regali…).
+- 5 carte leggendarie natalizie (Babbo Leggendario, Renna delle Nevi, Albero Incantato, Regina delle Nevi, Pacco Magico).
+- Missioni segrete natalizie in più.
+- Nelle bustine ~28% di probabilità di pescare figurine di Natale.
+- Grafica festiva: accenti rosso/verde, neve leggera, titolo «Zaino Hero · Natale».
+- Coriandoli rosso, verde e oro.
+
+Aggiornamento: sostituire sul server tutti i file contenuti nella cartella zaino (compresa bg).
