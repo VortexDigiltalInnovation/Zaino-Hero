@@ -1,7 +1,0 @@
-Zaino Hero v53 — Missioni segrete e ruota
-
-- Missioni segrete più frequenti (da ~9% a ~20% di probabilità all’apertura missione).
-- Percentuali figurine ribilanciate: Comune 55%, Raro 26%, Epico 13%, Leggendario 6% (prima 60/25/11/4).
-- Etichette della ruota sempre leggibili (non più sottosopra dopo il giro o alla riapertura).
-
-Aggiornamento: sostituire sul server tutti i file contenuti nella cartella zaino (compresa bg).

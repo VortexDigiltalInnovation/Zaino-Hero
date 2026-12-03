@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '53';
+const APP_VERSION = '55';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -1317,7 +1317,6 @@ function playAlbumIntro() {
   if (calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const d = $('dlg-album'), it = $('album-intro');
   $('ai-count').textContent = `${STICKERS.filter((x) => isStuck(x.id)).length} / ${STICKERS.length} figurine`;
-  $('album-intro').dataset.gender = activeKid().gender || 'neutral';
   d.classList.add('intro-on'); it.className = 'album-intro show'; void it.offsetWidth;
   introT1 = setTimeout(openAlbumCover, 1100);
 }
@@ -4024,9 +4023,11 @@ function openKidDialog(id) {
   const k = id ? kids.list.find((x) => x.id === id) : null;
   $('kid-title').textContent = k ? `Modifica ${k.name}` : 'Aggiungi un figlio';
   $('kid-name').value = k ? k.name : ''; $('kid-cls').value = k ? (k.cls === '-' ? '' : k.cls) : '';
-  document.querySelectorAll('input[name="kid-gender"]').forEach(r => { r.checked = r.value === (k && k.gender ? k.gender : 'neutral'); });
   const used = kids.list.map((x) => x.avatar);
   const pick = k ? k.avatar : (AVATARS.find((a) => !used.includes(a)) || AVATARS[kids.list.length % AVATARS.length]);
+  const genderFromAvatar = (() => { const bot = ZH_BOTS[pick]; return bot ? (bot.g === 'f' ? 'female' : bot.g === 'm' ? 'male' : 'neutral') : 'neutral'; })();
+  const genderShow = (k && ['male', 'female'].includes(k.gender)) ? k.gender : genderFromAvatar;
+  document.querySelectorAll('input[name="kid-gender"]').forEach(r => { r.checked = r.value === genderShow; });
   $('kid-avatars').innerHTML = zhAvatarPick('kid-avatar', pick);
   const th = k ? k.theme : DEFAULT_THEME;
   $('kid-themes').innerHTML = themePickerHtml('kid-theme', th);
@@ -4640,11 +4641,17 @@ lockParent(); setCalm(calm); ensureFixed(); renderWheelLabels(); setMuted(muted)
   });
 })();
 
-/* v39 — scegliendo un robot si propone il suo mondo (sfondo e tema), modificabile subito dopo. */
+/* v39/v53 — scegliendo un personaggio si propongono mondo (tema) e stile album (maschile/femminile) in automatico. */
 document.addEventListener('change', (e) => {
   const t = e.target; if (!t || (t.name !== 'kid-avatar' && t.name !== 'g-avatar')) return;
   const th = ZH_BOT_THEME[t.value]; if (!th) return;
   const tn = t.name === 'kid-avatar' ? 'kid-theme' : 'g-theme';
   const r = document.querySelector('input[name="' + tn + '"][value="' + th + '"]'); if (r) r.checked = true;
   if (t.name === 'g-avatar') { guide.theme = th; document.documentElement.dataset.theme = th; }
+  if (t.name === 'kid-avatar') {
+    const bot = ZH_BOTS[t.value];
+    const g = bot ? (bot.g === 'f' ? 'female' : bot.g === 'm' ? 'male' : 'neutral') : 'neutral';
+    const gr = document.querySelector('input[name="kid-gender"][value="' + g + '"]');
+    if (gr) gr.checked = true;
+  }
 });
