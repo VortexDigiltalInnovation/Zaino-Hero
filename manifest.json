@@ -1,15 +1,15 @@
 {
-  "name": "Zaino Hero",
-  "short_name": "Zaino Hero",
-  "description": "La checklist giornaliera dello zaino di scuola",
+  "name": "Zaino Hero · Natale",
+  "short_name": "Zaino Natale",
+  "description": "Edizione natalizia: checklist dello zaino e figurine di Natale",
   "lang": "it",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1c1a18",
-  "theme_color": "#292624",
+  "background_color": "#1c1214",
+  "theme_color": "#3b1219",
   "icons": [
     {
       "src": "icon-192.png",

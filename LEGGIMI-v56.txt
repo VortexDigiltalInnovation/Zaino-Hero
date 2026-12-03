@@ -1,7 +1,0 @@
-Zaino Hero v56 — Niente più scelta stile album
-
-- Rimosso del tutto il riquadro “Stile dell’album” (maschile / femminile / neutro) dal form del figlio.
-- La copertina dell’album è unica per tutti; il genere non influenza più nulla a video.
-- (v55) Copertina album sempre uguale; (v53) missioni segrete ~20%, percentuali 55/26/13/6, ruota leggibile.
-
-Aggiornamento: sostituire sul server tutti i file contenuti nella cartella zaino (compresa bg).
