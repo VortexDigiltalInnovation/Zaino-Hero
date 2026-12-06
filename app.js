@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '58';
+const APP_VERSION = '59';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -3439,9 +3439,16 @@ function arrange(def) {
 const AUDIO_KEYS = { on: 'zaino_music', vol: 'zaino_music_vol', style: 'zaino_music_style' };
 const Music = (() => {
   let A = null, G = null, timer = null, track = null, nextTime = 0, stepIdx = 0, ducked = false, jingling = false;
-  const PICKS = ['auto-v2', 'auto-mario', 'menu', 'mission', 'mario', 'marioRun', 'album', 'sera'];
-  const normPick = (v) => (v === 'v2' ? 'auto-v2' : v === 'mario' ? 'auto-mario' : PICKS.includes(v) ? v : 'auto-v2');
-  const state = { pick: normPick(store.get(AUDIO_KEYS.style, 'auto-v2')), on: store.get(AUDIO_KEYS.on, true) !== false, vol: Number.isFinite(store.get(AUDIO_KEYS.vol, 60)) ? Math.max(0, Math.min(100, store.get(AUDIO_KEYS.vol, 60))) : 60 };
+  const PICKS = ['auto-mix', 'auto-v2', 'auto-mario', 'menu', 'mission', 'mario', 'marioRun', 'album', 'sera'];
+  const normPick = (v) => (v === 'v2' ? 'auto-v2' : v === 'mario' ? 'auto-mario' : PICKS.includes(v) ? v : 'auto-mix');
+  const state = { pick: normPick(store.get(AUDIO_KEYS.style, 'auto-mix')), on: store.get(AUDIO_KEYS.on, true) !== false, vol: Number.isFinite(store.get(AUDIO_KEYS.vol, 60)) ? Math.max(0, Math.min(100, store.get(AUDIO_KEYS.vol, 60))) : 60 };
+  /* v59: i brani cambiano da soli. Chi aveva la modalità automatica di prima passa al "mix" (una sola volta). */
+  try { if (!store.get('zaino_music_mixmig', false)) { if (state.pick === 'auto-v2') { state.pick = 'auto-mix'; store.set(AUDIO_KEYS.style, 'auto-mix', true); } store.set('zaino_music_mixmig', true, true); } } catch (e) { /* niente */ }
+  const ROT = { home: ['menu', 'mario'], mission: ['mission', 'marioRun'] };
+  let rot = Math.floor(Math.random() * 2); /* a ogni apertura parte da un brano diverso */
+  const ctxKey = () => ($('dlg-mission').open ? 'mission' : ($('dlg-album') && $('dlg-album').open) ? 'album' : evening() ? 'sera' : 'home');
+  /* a fine brano, in modalità mix, passa al successivo della lista */
+  function rotateNext() { if (state.pick !== 'auto-mix') return null; const l = ROT[ctxKey()]; if (!l) return null; rot++; return l[rot % l.length]; }
   const evening = () => { const n = new Date(), h = n.getHours() + n.getMinutes() / 60; return h >= 19.5 || h < 6; };
   /* calibrato sulla misura del segnale: al 60% (predefinito) la musica sta a circa -16 dBFS di picco, al 100% a circa -11 dBFS */
   const TR = () => (track ? TRACKS[track] : null);
@@ -3870,12 +3877,16 @@ const Music = (() => {
     try { tickInner(); } catch (e) { stop(); }
   }
   function tickInner() {
-    const now = A.currentTime, tr = TRACKS[track];
+    const now = A.currentTime;
     if (nextTime < now) nextTime = now + 0.05;
     while (nextTime < now + 0.35) {
-      const d = stepDur(), sw = stepIdx % 2 ? (tr.swing || 0) * d : 0;
+      const tr = TRACKS[track], d = stepDur(), sw = stepIdx % 2 ? (tr.swing || 0) * d : 0;
       tr.play(tr.bars[stepIdx >> 4], stepIdx & 15, nextTime + sw, d);
-      stepIdx++; if (stepIdx >= tr.steps) stepIdx = tr.loop * 16;
+      stepIdx++;
+      if (stepIdx >= tr.steps) {
+        const nx = rotateNext();
+        if (nx && nx !== track) { track = nx; stepIdx = 0; retune(TRACKS[nx]); applyGain(); } else stepIdx = tr.loop * 16;
+      }
       nextTime += d;
     }
   }
@@ -3889,6 +3900,7 @@ const Music = (() => {
     if (!unlocked || muted || !state.on || document.hidden || jingling || state.vol === 0) return null;
     if ($('dlg-scan').open) return null;
     if (TRACKS[state.pick]) return state.pick; /* un solo brano scelto: suona sempre quello */
+    if (state.pick === 'auto-mix') { const k = ctxKey(), l = ROT[k]; return l ? l[rot % l.length] : k; }
     const v2 = state.pick !== 'auto-mario';
     if ($('dlg-mission').open) return v2 ? 'mission' : 'marioRun';
     if ($('dlg-album') && $('dlg-album').open) return 'album';

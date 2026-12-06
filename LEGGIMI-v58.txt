@@ -1,9 +1,0 @@
-Zaino Hero v58 — Natale potenziato 🎄
-
-- Probabilità figurine natalizie alzata da ~28% a ~55%.
-- In ogni bustina è garantita almeno 1 figurina di Natale.
-- Grafica arricchita: ghirlanda luminosa sotto la barra, fiocchi di neve che cadono,
-  colori rosso/verde/oro più forti, card hero decorata, barre XP a tricolore natalizio,
-  dialoghi bustina/album con alone festivo.
-
-Aggiornamento: sostituire sul server tutti i file contenuti nella cartella zaino (compresa bg).
