@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '59';
+const APP_VERSION = '60';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -639,6 +639,595 @@ const ZH_EXTRA = {
 STICKER_THEMES.forEach((t) => { (ZH_EXTRA[t.id] || []).forEach(([em, nm, jk]) => { t.items.push(em); STICKER_INFO[t.id + String(t.items.length).padStart(2, '0')] = [nm, jk]; }); });
 STICKER_INFO.na09[0] = 'Sole d’estate'; STICKER_INFO.ma22[0] = 'Surfista dell’onda';
 
+/* v60 — Più figurine: tanti nuovi adesivi di Natale e altri per ogni tema (si aggiungono in coda: l'album e i progressi di prima restano intatti). */
+const ZH_EXTRA2 = {
+"nx": [
+[
+"🧑‍🎄",
+"Elfo aiutante",
+"Impacchetta mille regali al giorno. Il nastro però lo tiene in bocca."
+],
+[
+"🎶",
+"Canti di Natale",
+"Tutti li cantano stonati e nessuno se ne accorge. Questa è magia."
+],
+[
+"🪅",
+"Pignatta di Natale",
+"La colpisci a occhi chiusi e piovono caramelle. Il Natale ideale."
+],
+[
+"🧸",
+"Peluche sotto l’albero",
+"Aspetta da settimane in un pacco. Ha già sentito tutti i segreti."
+],
+[
+"🎠",
+"Giostra di Natale",
+"Gira con le lucine e la musica. Il cavallino blu è il più veloce."
+],
+[
+"🥶",
+"Brrr che freddo",
+"Ha il naso viola e i denti che fanno «ta ta ta». Serve una cioccolata."
+],
+[
+"🏔️",
+"Montagna innevata",
+"Ha il cappello bianco tutto l’inverno. Mai tolto, nemmeno a tavola."
+],
+[
+"🌨️",
+"Nevicata",
+"Scende piano piano e copre tutto. Anche la bicicletta che non ritrovi."
+],
+[
+"🌲",
+"Abete",
+"È l’albero che sa di bosco e di festa. Gli aghi li lascia in salotto."
+],
+[
+"🧝",
+"Elfo del villaggio",
+"Ha le orecchie a punta e un cappello con il campanellino. Si sente arrivare."
+],
+[
+"🧝‍♀️",
+"Elfa pasticciera",
+"Fa biscotti a forma di stella. Quelli storti li assaggia per sicurezza."
+],
+[
+"🎅🏽",
+"Babbo Natale del mondo",
+"Cambia colore di pelle ma il sacco è sempre pieno. Tutti lo aspettano."
+],
+[
+"🛎️",
+"Campanello della slitta",
+"Din don! Si sente quando la slitta è vicina. Dormi, dormi!"
+],
+[
+"🍷",
+"Brindisi natalizio",
+"Tin tin! I grandi brindano, tu hai la spremuta. È uguale: si festeggia lo stesso."
+],
+[
+"🥧",
+"Torta di Natale",
+"Una fetta per tutti e una per il vassoio. Quella che sparisce è sempre l’ultima."
+],
+[
+"🍎",
+"Mela caramellata",
+"Rossa e lucida come una pallina. Si addenta con un croc natalizio."
+],
+[
+"🍊",
+"Mandarino",
+"Si sbuccia in un attimo e profuma tutta la casa. Il frutto del Natale!"
+],
+[
+"🌰",
+"Castagna",
+"Arrostita sul fuoco è un tesoro caldo. Se la mangi bollente fai «ahi!»."
+],
+[
+"🍯",
+"Miele di festa",
+"Dolce come un abbraccio. Sul pandoro è una sorpresa."
+],
+[
+"🥮",
+"Dolce della luna",
+"Rotondo come la luna piena. Si taglia a spicchi e finisce in un lampo."
+],
+[
+"⛪",
+"Chiesetta innevata",
+"Il campanile suona e sulla neve fa un’eco bellissima. Din don dan!"
+],
+[
+"🌙",
+"Notte di Natale",
+"Silenziosa e stellata. È la notte in cui i bambini fingono di dormire."
+],
+[
+"📜",
+"Lista di Babbo",
+"Buoni da una parte, un pochino monelli dall’altra. Tu sei in quale?"
+],
+[
+"✉️",
+"Letterina",
+"Scritta con la matita colorata e tanta fantasia. Il francobollo è una stellina."
+],
+[
+"🧊",
+"Cubetto di ghiaccio",
+"Nel bicchiere fa «clink». Sul tetto è una stalattite pericolosa."
+],
+[
+"⛷️",
+"Sciatore",
+"Scende la collina e saluta tutti. In fondo c’è sempre una cioccolata."
+],
+[
+"🏂",
+"Snowboard",
+"Una tavola sola e due piedi pazzi. Cadere nella neve è morbido!"
+],
+[
+"🥾",
+"Scarponi da neve",
+"Fanno «scrunch scrunch» sulla neve fresca. Il suono dell’inverno."
+],
+[
+"🎩",
+"Cilindro del pupazzo",
+"Il cappello più elegante dell’inverno. Quando il sole esce, lo perde."
+],
+[
+"🌠",
+"Stella cadente natalizia",
+"Esprimi un desiderio: «che il compito sia corto». Forse funziona."
+],
+[
+"🎼",
+"Melodia natalizia",
+"Ogni nota è una lucina e ogni pausa un sorso di cioccolata."
+],
+[
+"🎹",
+"Pianoforte di Natale",
+"Tre dita suonano «Jingle Bells». Le altre sette fanno il tifo."
+],
+[
+"🤶🏽",
+"Mamma Natale del mondo",
+"Prepara i dolci per i bambini di tutti i paesi. Che cuoca!"
+]
+],
+"an": [
+[
+"🐓",
+"Gallo",
+"Si alza alle cinque e canta forte. Svegliare tutti è il suo hobby."
+],
+[
+"🦆",
+"Anatra",
+"Fa «qua qua» e sulla schiena le gocce scivolano via. Impermeabile naturale!"
+],
+[
+"🐑",
+"Pecora",
+"Conta se stessa per addormentarsi. Ormai è arrivata a mille."
+],
+[
+"🐐",
+"Capretta",
+"Mangia tutto, anche i fogli dei compiti. Giuro: l’ha fatto lei."
+],
+[
+"🦇",
+"Pipistrello",
+"Dorme a testa in giù e non gli viene mai il mal di testa. Che segreto!"
+],
+[
+"🐜",
+"Formica",
+"Porta pesi cento volte il suo corpo. Con lo zaino è una campionessa."
+],
+[
+"🐌",
+"Lumaca",
+"Si porta la casa sulle spalle. Il suo zaino è sempre pronto."
+],
+[
+"🦅",
+"Aquila",
+"Vede una briciola a un chilometro di distanza. Soprattutto le merende."
+]
+],
+"sp": [
+[
+"👩‍🚀",
+"Astronauta",
+"Fluttua e ride in assenza di gravità. Le merendine però scappano via."
+],
+[
+"🔴",
+"Pianeta rosso",
+"Marte è tutto rosso e deserto. Cerchiamo ancora un parcheggio."
+],
+[
+"🪂",
+"Paracadute",
+"Si apre con un «pof» e riporta giù dolcemente. Anche nello spazio!"
+],
+[
+"🔋",
+"Batteria solare",
+"Beve luce del sole e poi la restituisce. Una batteria a dieta."
+],
+[
+"🥽",
+"Occhialoni spaziali",
+"Proteggono dalla polvere di stelle. Fanno anche la faccia da rana."
+],
+[
+"🌤️",
+"Sole tra le nuvole",
+"Fa capolino quando meno te l’aspetti. È un po’ timido."
+]
+],
+"sg": [
+[
+"🥍",
+"Lacrosse",
+"Si prende la palla con una rete su un bastone. Un retino da farfalle gigante."
+],
+[
+"🏑",
+"Hockey su prato",
+"Si gioca sull’erba con un bastone ricurvo. Corse e botte: ma gentili."
+],
+[
+"🎽",
+"Maglia da corsa",
+"Il numero sul petto è il tuo. Il traguardo ti aspetta."
+],
+[
+"🥌",
+"Curling",
+"Si spazza il ghiaccio perché una pietra scivoli. Sport da grandi puliti."
+]
+],
+"ci": [
+[
+"🥪",
+"Panino",
+"Due fette e una sorpresa nel mezzo. La merenda perfetta."
+],
+[
+"🌮",
+"Taco",
+"Si mangia con le mani e si sporca tutto. È una regola."
+],
+[
+"🥗",
+"Insalata",
+"Verde e croccante: la mamma dice che fa crescere. Il papà ci mette l’olio."
+],
+[
+"🍙",
+"Onigiri",
+"Una pallina di riso con un cuore dentro. La merenda dei samurai."
+],
+[
+"🥜",
+"Arachidi",
+"Si aprono con uno schiocco e dentro hanno due fratelli. Occhio alle allergie!"
+]
+],
+"fa": [
+[
+"🦄",
+"Unicorno magico",
+"Il corno scintilla di arcobaleno. Il suo galoppo fa ridere le stelle."
+],
+[
+"📖",
+"Libro magico",
+"Ogni pagina è un portale. Basta leggere ad alta voce la parola giusta."
+],
+[
+"🕯️",
+"Candela stregata",
+"Si accende da sola e profuma di cannella. Che cosa dirà la fiamma?"
+]
+],
+"me": [
+[
+"🚋",
+"Tram",
+"Corre sui binari in mezzo alla città. Suona un «drin drin» tutto suo."
+],
+[
+"🛷",
+"Slitta",
+"Scende dalla collina come un razzo. Per risalire serve un pizzico di pazienza."
+]
+],
+"na": [
+[
+"🐝",
+"Ape nel prato",
+"Bzzz! Raccoglie polline e lo trasforma in miele. Il lavoro più dolce."
+],
+[
+"🦋",
+"Farfalla blu",
+"Le ali sono colorate come un quadro. Non toccarle: sono delicatissime."
+],
+[
+"🌍",
+"Terra verde",
+"Il pianeta ha bisogno di coccole. Ogni albero è un abbraccio."
+]
+],
+"mu": [],
+"sc": [
+[
+"📅",
+"Calendario",
+"Segna i giorni e ti ricorda le interrogazioni. Povero calendario."
+],
+[
+"🔭",
+"Telescopio scolastico",
+"Guarda le stelle e il voto lontano. Il secondo è più difficile."
+],
+[
+"🧩",
+"Puzzle di storia",
+"Ogni tassello è un anno. Mancano sempre quelli del Medioevo."
+]
+],
+"gi": [
+[
+"🎠",
+"Cavalluccio a dondolo",
+"Va avanti e indietro senza mai uscire dalla stanza. Un destriero tranquillo."
+],
+[
+"🧿",
+"Biglia",
+"Rotola sul pavimento e trova sempre la fessura. Quella che non vuoi."
+],
+[
+"🔮",
+"Sfera magica",
+"Se la scuoti ti risponde «forse». Il gioco più onesto del mondo."
+]
+],
+"ma": [
+[
+"🐙",
+"Polpo con occhiali",
+"Legge sott’acqua con otto libri. Il suo preferito: «Venti leghe sotto i mari»."
+],
+[
+"🐬",
+"Delfino sorridente",
+"Salta, ride e fa gli scherzi. Il clown del mare."
+],
+[
+"🧜‍♀️",
+"Sirena del faro",
+"Canta alle barche per guidarle in porto. Con voce di cristallo."
+],
+[
+"🌊",
+"Onda gigante",
+"Arriva e ti dà un abbraccio bagnato. I castelli di sabbia soffrono."
+]
+],
+"vi": [
+[
+"🌅",
+"Alba al mare",
+"Il sole sorge e il mare diventa oro. Il bagno viene dopo."
+],
+[
+"🌄",
+"Alba in montagna",
+"La cima si colora di rosa. Il primo che la vede ha un desiderio."
+],
+[
+"🗺️",
+"Mappa del tesoro",
+"La X segna il punto. Peccato che l’isola sia sparita."
+]
+],
+"la": [
+[
+"👩‍🚀",
+"Astronauta donna",
+"Gira intorno alla Terra e saluta con la manina. La NASA ringrazia."
+],
+[
+"👨‍🍳",
+"Cuoco",
+"Mescola, assaggia e inventa. Il segreto è un pizzico di fantasia."
+]
+],
+"fe": [
+[
+"🎃",
+"Zucca di Halloween",
+"Ha un sorriso spaventoso e una candela dentro. Dolcetto o scherzetto?"
+],
+[
+"🧙‍♀️",
+"Strega di Halloween",
+"Vola sulla scopa e porta le caramelle. Fa un po’ paura, ma è buona."
+],
+[
+"🎉",
+"Festa di compleanno",
+"Cappellini, torta e tanti amici. Un’altra candelina!"
+],
+[
+"🎊",
+"Palla di coriandoli",
+"Boom! E pioggia di colori. Dopo c’è un bel da fare con la scopa."
+],
+[
+"🥁",
+"Banda della festa",
+"Tamburi, trombe e tanta allegria. Il corteo arriva in piazza!"
+]
+]
+};
+STICKER_THEMES.forEach((t) => { (ZH_EXTRA2[t.id] || []).forEach(([em, nm, jk]) => { t.items.push(em); STICKER_INFO[t.id + String(t.items.length).padStart(2, '0')] = [nm, jk]; }); });
+/* v60 — secondo lotto di figurine (temi con meno novità). */
+const ZH_EXTRA3 = {
+"mu": [
+[
+"🎥",
+"Cinepresa",
+"Gira, gira, gira. Se la scena riesce, tutta la famiglia applaude."
+],
+[
+"🔊",
+"Altoparlante",
+"Più forte del solito! I vicini, però, preferirebbero il silenzio."
+]
+],
+"me": [
+[
+"🚅",
+"Treno proiettile",
+"Va come il vento e arriva prima del fischio. Il treno più veloce!"
+],
+[
+"🚉",
+"Stazione",
+"Qui i treni arrivano e partono. Qualcuno corre, qualcuno saluta."
+],
+[
+"🚍",
+"Bus in arrivo",
+"Si vede già il numero. Il bus dei sogni… arriva tre minuti dopo."
+],
+[
+"🚘",
+"Auto in arrivo",
+"Brum brum! Gira la curva e saluta con i fari."
+]
+],
+"fa": [
+[
+"🪙",
+"Moneta d’oro",
+"Il tesoro del drago. Lui ne ha mille, ma la ama una sola."
+],
+[
+"🏰",
+"Castello incantato",
+"Le torri toccano le nuvole e nel fossato nuota un pesce cantante."
+],
+[
+"🧪",
+"Pozione magica",
+"Verde e fumante. Il profumo è di menta; l’effetto, un mistero."
+]
+],
+"la": [
+[
+"👨‍🚒",
+"Pompiere coraggioso",
+"Sale sulla scala più alta e salva il gattino. Applausi!"
+],
+[
+"👨‍⚕️",
+"Dottore",
+"Con lo stetoscopio ascolta anche i cuori che battono forte."
+],
+[
+"👨‍🏫",
+"Maestro",
+"Spiega con la lavagna e con tanta pazienza. Il gessetto è la sua spada."
+],
+[
+"🧑‍🎓",
+"Studente",
+"Cappello a quadrato e diploma in mano. Ha finito i compiti per sempre."
+],
+[
+"👨‍🔧",
+"Meccanico di quartiere",
+"Ascolta il motore come un dottore ascolta il cuore."
+]
+],
+"sg": [
+[
+"🛷",
+"Slittino sportivo",
+"Una discesa di corsa e un tuffo nella neve. Si ricomincia!"
+]
+],
+"ci": [
+[
+"🥯",
+"Bagel",
+"Un cerchio morbido con il buco. Perfetto per il formaggio spalmabile."
+]
+],
+"gi": [],
+"ma": [
+[
+"🐚",
+"Conchiglia",
+"Dentro si sente il mare. Se la porti a casa, si sente la nostalgia."
+]
+],
+"vi": [
+[
+"🏝️",
+"Isola dei pirati",
+"Un tesoro sepolto e un pappagallo che parla. Chi cerca trova!"
+]
+],
+"na": [],
+"sc": [],
+"sp": [],
+"fe": [
+[
+"🎁",
+"Regalo con fiocco",
+"Un pacco rosso con un nastro d’oro. Cosa ci sarà dentro?"
+]
+]
+};
+STICKER_THEMES.forEach((t) => { (ZH_EXTRA3[t.id] || []).forEach(([em, nm, jk]) => { t.items.push(em); STICKER_INFO[t.id + String(t.items.length).padStart(2, '0')] = [nm, jk]; }); });
+SECRET_MISSIONS.push(
+  {title:'Operazione Pacco Segreto',text:'Controlla che nello zaino non ci sia un regalo di Natale nascosto: forse una merenda extra!',emoji:'🎁'},
+  {title:'Il Folletto dello Zaino',text:'Un folletto ha spostato un oggetto. Trovalo e rimettilo al suo posto!',emoji:'🧝'},
+  {title:'Missione Renna Veloce',text:'Prepara l’astuccio più in fretta della renna di Babbo Natale!',emoji:'🦌'},
+  {title:'Il Biscotto Misterioso',text:'Qualcuno ha lasciato una briciola nello zaino. Scopri chi è stato!',emoji:'🍪'},
+  {title:'Sciarpa Perduta',text:'Controlla che sciarpa e guanti siano pronti per il freddo. Sai quanto fa freddo fuori?',emoji:'🧣'},
+  {title:'Stella Cometa',text:'Segui la stella: ti porta all’oggetto che stavi dimenticando.',emoji:'⭐'},
+  {title:'Operazione Pupazzo di Neve',text:'Costruisci una pila di libri ordinata come un pupazzo di neve. Più precisa che puoi!',emoji:'⛄'},
+  {title:'Segreto dell’Albero',text:'Sotto l’albero c’è un quaderno nascosto: guarda se è già nello zaino.',emoji:'🎄'},
+  {title:'Cacciatore di Matite',text:'Conta le tue matite: sono tutte appuntite e pronte? Una potrebbe essere in missione.',emoji:'✏️'},
+  {title:'Agente Merenda',text:'La merenda è al sicuro? Controllala come una vera spia!',emoji:'🍎'},
+  {title:'Codice Astuccio',text:'Apri l’astuccio e verifica penna, gomma e temperino. Il codice è completo?',emoji:'🖊️'},
+  {title:'Radar della Borraccia',text:'Controlla che la borraccia sia piena e ben chiusa. Niente tuffi nello zaino!',emoji:'💧'}
+);
+
 const STICKERS = [];
 STICKER_THEMES.forEach((t) => t.items.forEach((emoji, i) => {
   const id = t.id + String(i + 1).padStart(2, '0'), r = hashStr(id) % 100, inf = STICKER_INFO[id] || [t.name + ' #' + (i + 1), 'Una figurina rara, di quelle che si trovano solo nello zaino giusto.'];
@@ -740,7 +1329,7 @@ function drawSticker(forceTheme) {
   for (const k of ['c', 'r', 'e', 'l']) { acc += RARITY[k].w; if (roll < acc) { rar = k; break; } }
   // Edizione Natale: ~55% di chance di pescare dal tema Natale (o tema forzato)
   let pool = STICKERS.filter((s) => s.rarity === rar);
-  const wantNx = forceTheme === 'nx' || (typeof XMAS !== 'undefined' && XMAS.on && forceTheme == null && Math.random() < 0.55);
+  const wantNx = forceTheme === 'nx' || (typeof XMAS !== 'undefined' && XMAS.on && forceTheme == null && Math.random() < 0.6);
   if (wantNx) {
     const nxPool = STICKERS.filter((s) => s.theme === 'nx' && s.rarity === rar);
     if (nxPool.length) pool = nxPool;
@@ -1480,7 +2069,7 @@ function renderGame() {
 }
 
 /* ---------- missione: una cosa alla volta, scegli tu ---------- */
-const mission = { cur: null, queue: [], endsAt: 0, tick: null, timerOn: false };
+const mission = { cur: null, queue: [], endsAt: 0, tick: null, timerOn: false, secretShown: false };
 const fmtTime = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function missionLeft() { const c = dayChecks(state.day); return dayItems(state.day).filter((id) => !c[id]); }
 function openMission() {
@@ -1488,7 +2077,24 @@ function openMission() {
   if (!left.length) { toast('Lo zaino è già pronto! 🎉'); return; }
   mission.queue = left.slice(); mission.cur = left[0]; stopMissionTimer();
   renderMission(); openDialog($('dlg-mission'));
-  if (Math.random() < 0.20) { const sm = SECRET_MISSIONS[Math.floor(Math.random()*SECRET_MISSIONS.length)]; $('secret-mission-title').textContent=sm.title; $('secret-mission-text').textContent=sm.text; $('secret-mission-emoji').textContent=sm.emoji; openDialog($('dlg-secret-mission')); }
+  /* v60: la missione segreta arriva molto più spesso: la prima apertura del giorno è sempre garantita. */
+  mission.secretShown = false;
+  const today = isoDate(new Date()); let lastDay = '', miss = 0;
+  try { lastDay = localStorage.getItem('zh-secret-day') || ''; miss = +localStorage.getItem('zh-secret-miss') || 0; } catch (e) {}
+  if (lastDay !== today || miss >= 1 || Math.random() < 0.6) {
+    showSecretMission(450);
+    try { localStorage.setItem('zh-secret-day', today); localStorage.setItem('zh-secret-miss', '0'); } catch (e) {}
+  } else { try { localStorage.setItem('zh-secret-miss', String(miss + 1)); } catch (e) {} }
+}
+function showSecretMission(delay) {
+  if (mission.secretShown) return; mission.secretShown = true;
+  const sm = SECRET_MISSIONS[Math.floor(Math.random() * SECRET_MISSIONS.length)];
+  const go = () => {
+    if ($('dlg-secret-mission').open) return;
+    $('secret-mission-title').textContent = sm.title; $('secret-mission-text').textContent = sm.text; $('secret-mission-emoji').textContent = sm.emoji;
+    openDialog($('dlg-secret-mission')); try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) {}
+  };
+  if (delay) setTimeout(go, delay); else go();
 }
 function stopMissionTimer() {
   clearInterval(mission.tick); mission.tick = null; mission.timerOn = false;
@@ -1551,6 +2157,7 @@ $('btn-mission-ok').onclick = () => {
   if (!rest.length) { finishMission(); return; }
   mission.cur = mission.queue.slice(idx + 1).find((x) => rest.includes(x)) || rest[0];
   renderMission();
+  if (!mission.secretShown && Math.random() < 0.4) showSecretMission(350);
 };
 $('btn-mission-skip').onclick = () => {
   const rest = missionLeft();

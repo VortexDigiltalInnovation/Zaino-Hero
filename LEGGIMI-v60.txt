@@ -1,0 +1,14 @@
+Zaino Hero v60 — Più figurine e missioni segrete più veloci
+
+- Figurine: +103 nuove figurine (da 576 a 679), con nome e frase divertente.
+  Natale: +33 figurine natalizie (elfi, neve, dolci, canti, sci, lista di Babbo...).
+  Altri temi: nuove figurine per Animali, Spazio, Sport, Cibo, Eroi, Mezzi, Natura,
+  Musica, Scuola, Giochi, Mare, Viaggi, Mestieri, Feste.
+  Le figurine già trovate e l'album restano intatti (le nuove sono in coda a ogni tema).
+- Natale: nelle bustine escono più figurine natalizie (60% invece di 55%).
+- Missioni segrete: la prima apertura della missione di ogni giorno ne fa comparire sempre una
+  (prima era il 20% a caso), poi il 60% delle volte, e dopo ogni mancata uscita è garantita la volta dopo.
+  Compare dopo meno di mezzo secondo e, mentre cerchi gli oggetti, può comparirne un'altra (40%).
+  12 nuove missioni segrete, 6 a tema Natale.
+
+Aggiornamento: sostituire sul server tutti i file della cartella zaino.
