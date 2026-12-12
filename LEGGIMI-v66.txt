@@ -1,0 +1,30 @@
+Zaino Hero v66 — Natale a data, missioni segrete equilibrate, arte Natale, versione unica
+
+1. Tema Natale
+   - Automatico: attivo dal 1 dicembre al 6 gennaio
+   - Interruttore in Altro → Zona genitori → «Tema Natale» (auto / sempre / mai)
+
+2. Missioni segrete
+   - Max 1 figurina leggendaria al giorno
+   - Le altre volte: +25 XP e 1 bustina (rispetta il tetto giornaliero)
+   - Stato (giorno, miss, leggendaria-oggi) salvato in game, non più chiavi sparse
+
+3. Illustrazioni Natale
+   - nx01–nx28 con disegni SVG dedicati (file art-natale.js, caricato a parte)
+
+4. Codice più leggero (primo passo)
+   - Arte Natale fuori da app.js
+   - version.js condiviso
+
+5. Versione unica
+   - Solo version.js (APP_VERSION). sw.js e app.js la leggono da lì.
+   - Per rilasciare: cambia solo APP_VERSION in version.js
+
+6. Stato missioni segrete nel salvataggio principale
+   - secretDay, secretMiss, secretLegendDay dentro game → backup/export li portano con sé
+
+7. Missione segreta anche a zaino completo
+   - Compare aprendo la modalità missione (come prima)
+   - E quando spunti l’ultimo oggetto della lista normale
+
+Aggiornamento: carica tutti i file; poi Pulisci cache / Forza aggiornamento.

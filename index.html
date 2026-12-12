@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=65">
+<link rel="stylesheet" href="styles.css?v=66">
 </head>
 <body>
 
@@ -224,6 +224,14 @@
       <label class="field"><span class="small muted">Volume della musica</span><input type="range" id="music-vol" min="0" max="100" step="5" value="60" aria-label="Volume della musica"></label>
       <p class="muted small">Come nei videogiochi: allegra nel menu, più ritmata durante la missione, una fanfara quando lo zaino è pronto. Dopo le 19:30 diventa più lenta e più piano, adatta alla sera. Si ferma subito con 🔇 in alto, mentre l'app parla e durante lo scanner.</p>
       <label class="row gap small auto-add"><input type="checkbox" id="calm-mode"> <span>🌿 Modalità calma: meno animazioni, niente vibrazioni</span></label>
+      <label class="field"><span class="small muted">Tema Natale</span>
+        <select id="set-xmas-mode" aria-label="Tema Natale">
+          <option value="auto">Automatico (1 dic – 6 gen)</option>
+          <option value="on">Sempre acceso</option>
+          <option value="off">Sempre spento</option>
+        </select>
+      </label>
+      <p class="muted small">Di default il tema Natale è attivo solo dal 1° dicembre al 6 gennaio. Puoi forzarlo acceso o spento.</p>
       <p class="muted small">«Ferma la voce» interrompe subito la lettura. Il pulsante in alto compare mentre l'app sta parlando.</p>
     </div></details>
     <details class="card acc"><summary><h3>💾 Copia di sicurezza</h3></summary><div class="stack acc-body">
@@ -715,6 +723,8 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="app.js?v=65"></script>
+<script src="version.js"></script>
+<script src="app.js?v=66"></script>
+<script src="art-natale.js" defer></script>
 </body>
 </html>
