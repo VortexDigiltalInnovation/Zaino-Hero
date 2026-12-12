@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '63';
+const APP_VERSION = '64';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -1914,7 +1914,16 @@ function stickerHtml(s, extra) {
 function renderAlbum(dir) {
   const t = STICKER_THEMES.find((x) => x.id === albumTheme) || STICKER_THEMES[0], idx = STICKER_THEMES.indexOf(t);
   $('alb-count').textContent = `${STICKERS.filter((x) => isStuck(x.id)).length} / ${STICKERS.length}`;
-  const ownedLegend = LEGENDARY.filter(x => game.legendaries && game.legendaries[x.id]); $('legendary-collection').innerHTML = `<div class="legendary-head">💎 Figurine leggendarie <b>${ownedLegend.length}/${LEGENDARY.length}</b></div><div class="legendary-row">${ownedLegend.map(x=>`<button class="legend-mini" type="button" data-card-view="legend:${x.id}"><span>${x.img ? `<img class="lm-img" alt="" src="${x.img}">` : x.emoji}</span><b>${esc(x.name)}</b></button>`).join('') || `<small class="muted">Nessuna leggendaria ancora… la prossima missione segreta potrebbe nasconderne una!</small>`}</div>`;
+  const legMap = game.legendaries && typeof game.legendaries === 'object' ? game.legendaries : {};
+  const ownedLegend = LEGENDARY.filter((x) => legMap[x.id]);
+  /* Incluso eventuali id salvati non più in elenco (non perdere le leggendarie già trovate) */
+  const extraIds = Object.keys(legMap).filter((id) => !LEGENDARY.some((x) => x.id === id));
+  const legCount = ownedLegend.length + extraIds.length;
+  const legBtns = ownedLegend.map((x) => `<button class="legend-mini" type="button" data-card-view="legend:${x.id}"><span>${x.img ? `<img class="lm-img" alt="" src="${x.img}">` : x.emoji}</span><b>${esc(x.name)}</b></button>`).join('')
+    + extraIds.map((id) => `<button class="legend-mini" type="button" data-card-view="legend:${id}"><span>💎</span><b>${esc(id)}</b></button>`).join('');
+  const legEmpty = legCount ? '' : `<small class="muted">Nessuna leggendaria ancora… completa una missione segreta per trovarne una!</small>`;
+  const legEl = $('legendary-collection');
+  if (legEl) legEl.innerHTML = `<div class="legendary-head">💎 Figurine leggendarie <b>${legCount}/${LEGENDARY.length}</b></div><div class="legendary-row">${legBtns || legEmpty}</div>`;
   $('album-themes').innerHTML = STICKER_THEMES.map((x) => {
     const hasP = game.pending.some((id) => id.slice(0, 2) === x.id);
     return `<button type="button" class="chip-sel${hasP ? ' has-pend' : ''}" data-theme="${x.id}" aria-pressed="${x.id === t.id}">${x.emoji} ${esc(x.name)} ${stuckCount(x.id)}/${x.items.length}</button>`;
@@ -2033,19 +2042,21 @@ function renderWeekDots() {
   }).join('') + `<span class="wdot-t">${n} su 5 questa settimana</span>`;
 }
 function renderGame() {
-  renderWeekDots();
-  const L = levelInfo(game.xp), st = streakInfo();
-  $('hero-chips').innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n}</span><span class="gchip">⭐ ${game.xp} XP</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
-    + (game.packs > 0 ? `<button type="button" class="gchip gold" id="chip-packs" aria-label="${game.packs} bustine da aprire">🎴 ${game.packs}</button>` : '')
-    + (game.pending.length ? `<button type="button" class="gchip gold" id="chip-album" aria-label="${game.pending.length} figurine da attaccare">📖 ${game.pending.length}</button>` : '');
-  document.querySelectorAll('.xp-fill').forEach((el) => { el.style.width = L.pct + '%'; });
+  try { renderWeekDots(); } catch (e) { console.warn(e); }
+  const L = levelInfo(game.xp || 0), st = streakInfo();
+  const chips = $('hero-chips');
+  if (chips) chips.innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n}</span><span class="gchip">⭐ ${game.xp || 0} XP</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
+    + ((game.packs || 0) > 0 ? `<button type="button" class="gchip gold" id="chip-packs" aria-label="${game.packs} bustine da aprire">🎴 ${game.packs}</button>` : '')
+    + ((game.pending && game.pending.length) ? `<button type="button" class="gchip gold" id="chip-album" aria-label="${game.pending.length} figurine da attaccare">📖 ${game.pending.length}</button>` : '');
+  document.querySelectorAll('.xp-fill').forEach((el) => { if (el.id !== 'room-combo-fill' && el.id !== 'album-fill') el.style.width = L.pct + '%'; });
   const nxt = !L.next ? `Livello ${LEVEL_MAX} raggiunto: sei una leggenda! 👑`
     : L.next.tier !== L.cur.tier ? `Ancora ${L.toNext} XP per il livello ${L.next.n} e diventare ${L.next.emoji} ${L.next.tier}`
       : `Ancora ${L.toNext} XP per il livello ${L.next.n} di ${LEVEL_MAX}`;
   document.querySelectorAll('.xp-text').forEach((el) => { el.textContent = nxt; });
-  $('mascot-line').textContent = mascotMessage();
-  $('lvl-name').textContent = `${L.cur.emoji} ${L.cur.tier} · livello ${L.cur.n}`; $('lvl-xp').textContent = `${game.xp} XP`;
-  $('lvl-streak').textContent = `🔥 Serie ${st.cur} · record ${st.best}`;
+  const mascot = $('mascot-line'); if (mascot) mascot.textContent = mascotMessage();
+  const ln = $('lvl-name'); if (ln) ln.textContent = `${L.cur.emoji} ${L.cur.tier} · livello ${L.cur.n}`;
+  const lx = $('lvl-xp'); if (lx) lx.textContent = `${game.xp || 0} XP`;
+  const ls = $('lvl-streak'); if (ls) ls.textContent = `🔥 Serie ${st.cur} · record ${st.best}`;
   // album
   const uq = uniqueStickers();
   $('album-count').textContent = `${uq} di ${STICKERS.length}`;
@@ -2308,10 +2319,18 @@ function renderProgress(celebrate) {
 }
 
 function renderSubjects() {
-  $('subjects').innerHTML = Object.keys(subjects).sort((a, b) => (b === FIXED_KEY) - (a === FIXED_KEY)).map((k) => {
-    const s = subjects[k];
-    return `<div class="s-wrap"><button class="s-card" data-subj="${esc(k)}"><span class="row gap"><span class="dot" style="background:${s.color}"></span>
-      <span><h4>${esc(s.emoji)} ${esc(k)}</h4><span class="muted small">${k === FIXED_KEY ? 'ogni giorno · ' : ''}${s.materials.length} ${s.materials.length === 1 ? 'cosa' : 'cose'}</span></span></span><span aria-hidden="true">✏️</span></button>
+  const box = $('subjects');
+  if (!box) return;
+  const keys = Object.keys(subjects || {});
+  if (!keys.length) {
+    box.innerHTML = '<p class="muted small">Nessuna materia ancora. Tocca qui sotto per aggiungerne una, oppure apri la guida.</p><button class="s-card add" id="btn-new-subj" type="button">＋ Nuova materia</button>';
+    return;
+  }
+  box.innerHTML = keys.sort((a, b) => (b === FIXED_KEY) - (a === FIXED_KEY)).map((k) => {
+    const s = subjects[k] || { color: '#64748b', emoji: '📚', materials: [] };
+    const n = (s.materials && s.materials.length) || 0;
+    return `<div class="s-wrap"><button class="s-card" data-subj="${esc(k)}"><span class="row gap"><span class="dot" style="background:${s.color || '#64748b'}"></span>
+      <span><h4>${esc(s.emoji || '📚')} ${esc(k)}</h4><span class="muted small">${k === FIXED_KEY ? 'ogni giorno · ' : ''}${n} ${n === 1 ? 'cosa' : 'cose'}</span></span></span><span aria-hidden="true">✏️</span></button>
       <button class="s-scan" type="button" data-scan-subj="${esc(k)}" aria-label="Scansiona un libro di ${esc(k)}">📷<small>Libro</small></button></div>`;
   }).join('') + '<button class="s-card add" id="btn-new-subj" type="button">＋ Nuova materia</button>';
 }
@@ -4901,25 +4920,72 @@ async function remoteVersion() {
   const m = (await r.text()).match(/VERSION\s*=\s*'zaino-hero-v([\w.]+)'/);
   return m ? m[1] : null;
 }
-/* Toglie il service worker e la cache e ricarica da zero. Orari, materie, foto, spunte e premi NON vengono toccati. */
+/* Svuota tutte le Cache API del sito (non tocca localStorage / dati utente). */
+async function clearAppCaches() {
+  if (!window.caches) return 0;
+  const keys = await caches.keys();
+  await Promise.all(keys.map((k) => caches.delete(k)));
+  return keys.length;
+}
+/* Toglie service worker + cache e ricarica. Orari, materie, foto, spunte e premi restano. */
 async function forceUpdate() {
-  toast('Aggiorno… un attimo');
+  toast('Pulisco la cache e aggiorno…');
   try {
-    if ('serviceWorker' in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
-    if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    await clearAppCaches();
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
   } catch (e) { /* si ricarica comunque */ }
-  location.replace(location.pathname + '?u=' + Date.now());
+  try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+  location.replace('index.html?u=' + Date.now());
+}
+async function clearCacheOnly() {
+  toast('Pulizia cache…');
+  try {
+    const n = await clearAppCaches();
+    toast(n ? `Cache pulita (${n} archivi). Ricarico…` : 'Nessuna cache da pulire. Ricarico…');
+  } catch (e) { toast('Cache non accessibile, ricarico comunque…'); }
+  setTimeout(() => location.reload(), 400);
 }
 async function checkUpdate(silent) {
   try {
     const rv = await remoteVersion();
-    if (rv && rv !== APP_VERSION) { toast(`Nuova versione disponibile (v${rv}).`, { label: 'Aggiorna', fn: forceUpdate }); return 'new'; }
+    if (rv && rv !== APP_VERSION) {
+      /* Prima di proporre l'aggiornamento, svuota già la cache così al reload arriva il nuovo codice */
+      try { await clearAppCaches(); } catch (e) {}
+      toast(`Nuova versione disponibile (v${rv}).`, { label: 'Aggiorna', fn: forceUpdate });
+      return 'new';
+    }
     if (!silent) toast(`Hai già l'ultima versione (v${APP_VERSION}) ✅`);
     return 'ok';
   } catch (e) { if (!silent) toast('Non riesco a controllare: sei offline?'); return 'err'; }
 }
 $('btn-check-update').onclick = () => checkUpdate(false);
-$('btn-force-update').onclick = () => { if (confirm('Ricarico l\'app da zero? Orari, libri, foto, spunte e premi restano al loro posto.')) forceUpdate(); };
+$('btn-force-update').onclick = () => { if (confirm('Ricarico l\'app da zero dopo aver pulito la cache? Orari, libri, foto, spunte e premi restano al loro posto.')) forceUpdate(); };
+const btnClearCache = $('btn-clear-cache');
+if (btnClearCache) btnClearCache.onclick = () => {
+  if (confirm('Pulire la cache dell\'app e ricaricare? I tuoi dati (orari, materie, figurine, premi) NON vengono cancellati.')) clearCacheOnly();
+};
+/* Se la versione installata è cambiata rispetto all'ultima visita, pulisci cache in automatico (una volta). */
+(function autoClearOnVersionBump() {
+  try {
+    const prev = localStorage.getItem('zaino_last_app_ver');
+    if (prev && prev !== APP_VERSION) {
+      clearAppCaches().then(() => {
+        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+        /* soft reload once so the new assets stick */
+        if (!/[\?&]u=/.test(location.search)) {
+          location.replace('index.html?u=' + Date.now());
+        }
+      }).catch(() => {
+        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+      });
+    } else {
+      try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+    }
+  } catch (e) {}
+})();
 
 let swReg = null, lastCheck = Date.now();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -4978,7 +5044,12 @@ function showTab(name) {
   document.querySelectorAll('.tabbtn[data-tab]').forEach((b) => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   try { sessionStorage.setItem('zaino_tab', name); } catch (e) { /* niente */ }
   window.scrollTo(0, 0);
-  if (name === 'camera' && typeof renderRoomSections === 'function') renderRoomSections();
+  try {
+    if (name === 'camera' && typeof renderRoomSections === 'function') renderRoomSections();
+    if (name === 'materie' && typeof renderSubjects === 'function') renderSubjects();
+    if (name === 'premi' && typeof renderGame === 'function') renderGame();
+    if (name === 'zaino' && typeof render === 'function') { /* lista già gestita */ }
+  } catch (e) { console.warn('showTab render', e); }
 }
 $('tabbar').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 let startTab = 'zaino'; try { startTab = sessionStorage.getItem('zaino_tab') || 'zaino'; } catch (e) { /* niente */ }
@@ -5494,7 +5565,12 @@ function currentPeriod(sec) {
 
 function refreshRoomPeriods() {
   let changed = false;
+  if (!roomState || !roomState.sections) roomState = loadRoomState();
   ROOM_SECTIONS.forEach((s) => {
+    if (!roomState.sections[s.id]) {
+      roomState.sections[s.id] = { status: 'todo', beforeId: null, afterId: null, period: '', approvedAt: '', xpGiven: false };
+      changed = true;
+    }
     const st = roomState.sections[s.id];
     const per = currentPeriod(s);
     if (st.period && st.period !== per && st.status === 'done') {
@@ -5519,12 +5595,14 @@ function roomSectionStatusLabel(status) {
 }
 
 function renderRoomSections() {
-  refreshRoomPeriods();
+  try { refreshRoomPeriods(); } catch (e) { console.warn(e); }
   const wrap = $('room-sections');
   if (!wrap) return;
+  if (!roomState || !roomState.sections) roomState = loadRoomState();
   wrap.innerHTML = ROOM_SECTIONS.map((s) => {
-    const st = roomState.sections[s.id];
-    const status = st.status;
+    const st = roomState.sections[s.id] || { status: 'todo', beforeId: null, afterId: null, period: '', approvedAt: '', xpGiven: false };
+    roomState.sections[s.id] = st;
+    const status = st.status || 'todo';
     return `<article class="room-section-card status-${status}" data-room-sec="${s.id}" style="--room-accent:${s.accent}">
       <div class="room-sec-head">
         <div class="room-sec-ico" aria-hidden="true">${s.emoji}</div>

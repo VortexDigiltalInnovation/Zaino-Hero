@@ -1,0 +1,17 @@
+Zaino Hero v64 — Fix pannelli vuoti, leggendarie, pulizia cache
+
+Correzioni:
+- Materie: render più robusto (non sparisce più la griglia; mostra «Nuova materia» anche se vuoto)
+- Camera: sezioni sempre generate, stato missione null-safe
+- Premi / livelli: renderGame non si interrompe se manca un elemento DOM
+- Figurine leggendarie: conteggio e elenco inclusivi (non si perdono più quelle già trovate)
+- Cambio scheda: Materie / Premi / Camera si rinfrescano all’apertura
+
+Cache:
+- Nuovo pulsante «🧹 Pulisci cache» in Altro → Zona genitori (accanto a Forza aggiornamento)
+- «Forza aggiornamento» e «Aggiorna» svuotano sempre la cache prima del reload
+- A ogni cambio di versione (v63→v64, …) la cache viene pulita in automatico al primo avvio
+
+I dati utente (orari, materie, figurine, premi, XP) NON vengono toccati dalla pulizia cache.
+
+Aggiornamento consigliato: Altro → tieni premuto → «Pulisci cache» oppure «Forza aggiornamento».

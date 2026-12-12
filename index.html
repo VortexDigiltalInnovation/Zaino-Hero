@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=63">
+<link rel="stylesheet" href="styles.css?v=64">
 </head>
 <body>
 
@@ -245,8 +245,9 @@
       <div class="row gap wrapflex">
         <button class="btn btn-soft" id="btn-check-update" type="button">🔄 Controlla aggiornamenti</button>
         <button class="btn btn-soft" id="btn-force-update" type="button">♻️ Forza aggiornamento</button>
+        <button class="btn btn-soft" id="btn-clear-cache" type="button">🧹 Pulisci cache</button>
       </div>
-      <p class="muted small">Versione installata: <b class="app-ver"></b>. «Forza aggiornamento» ricarica l'app da zero e non cancella i tuoi dati. Su iPhone: Condividi → «Aggiungi alla schermata Home».</p>
+      <p class="muted small">Versione installata: <b class="app-ver"></b>. «Pulisci cache» svuota solo i file in cache (non i tuoi dati). «Forza aggiornamento» pulisce la cache, toglie il service worker e ricarica. A ogni nuova versione la cache viene pulita in automatico. Su iPhone: Condividi → «Aggiungi alla schermata Home».</p>
     </div></details>
     </div>
   </div>
@@ -645,6 +646,6 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="app.js?v=63"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>
