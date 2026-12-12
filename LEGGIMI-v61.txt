@@ -1,0 +1,19 @@
+Zaino Hero v61 — Missione Riordina la Camera
+
+Nuova scheda «Camera» nella barra in basso:
+- 4 sezioni con criteri chiari (Scrivania, Letto, Pavimento, Mensole/Armadio)
+- Prova fotografica Prima / Dopo con scatto diretto dalla fotocamera
+- Compressione automatica immagini (max 800px, JPEG 0.7) e salvataggio in IndexedDB
+- Controllo anti-riciclo (impronta file) per evitare foto riusate
+- Stato: Da fare → In corso → In verifica → Approvata
+- Approvazione genitore con PIN a 4 cifre (impostabile in Altro → Zona genitori)
+- XP automatici all'approvazione + bonus Combo Camera Completa (+50 XP)
+- Foto già approvate eliminate per non occupare memoria
+- Carte sezione con design premium (gradienti, accenti colore, badge stato)
+
+Come usare:
+1. Imposta il PIN genitore in Altro (tieni premuto) → «PIN genitore»
+2. Vai su Camera, tocca una sezione, scatta Prima, riordina, scatta Dopo
+3. Invia per verifica → genitore digita PIN e approva
+
+Aggiornamento: sostituire sul server tutti i file della cartella zaino.

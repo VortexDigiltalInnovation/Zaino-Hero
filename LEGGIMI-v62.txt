@@ -1,0 +1,19 @@
+Zaino Hero v62 — Camera collegata ai premi + tetto bustine
+
+Collegamento premi (Missione Camera):
+- Ogni sezione approvata dal genitore: XP della sezione + 1 bustina di figurine
+  (passa da earnPacks: rispetta il tetto giornaliero, il surplus va in coda)
+- Combo Camera Completa (tutte le sezioni giornaliere nello stesso giorno):
+  +50 XP + 1 bustina + 1 ticket premio (per la ricompensa di fine mese / ruota)
+
+Limite bustine giornaliero:
+- Abbassato da 6 a 4 al giorno (PACK_DAILY_CAP = 4)
+- Vale per zaino pronto, livelli, traguardi e missione camera
+- Le bustine in eccesso restano in coda (packLater) e arrivano nei giorni dopo
+
+Nella scheda Camera vedi in tempo reale:
+- quanti slot bustine restano oggi
+- quante bustine hai in mano
+- quanti ticket premio hai accumulato
+
+Aggiornamento: sostituire sul server tutti i file della cartella zaino.

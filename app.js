@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '60';
+const APP_VERSION = '62';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -510,9 +510,9 @@ function awardXp(key, amount, label) {
 }
 /* Bustine: quante se ne ricevono per ogni cosa fatta. */
 /* Bustine (v52, più generose): metà zaino 1, zaino pronto 2, ogni 2 livelli 1, ogni traguardo 1 (non quelli dell'album e delle bustine),
-   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 6 bustine al giorno: le altre arrivano nei giorni dopo. */
+   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 4 bustine al giorno: le altre arrivano nei giorni dopo. */
 const PACKS = { full: 2, half: 1, book: 0, level: 1, badge: 1, gift: 3 };
-const PACK_DAILY_CAP = 6, LEVEL_PACK_EVERY = 2;
+const PACK_DAILY_CAP = 4, LEVEL_PACK_EVERY = 2;
 const PACK_SIZE = 3;
 function awardPack(key, n, why) { if (game.awarded[key]) return; game.awarded[key] = 1; earnPacks(n, why || 'zaino pronto', false, true); }
 function streakInfo() {
@@ -4963,7 +4963,7 @@ setTimeout(() => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage('warm-vendor'); }).catch(() => {});
 }, 10000);
 /* ---------- schede (Zaino / Materie / Premi / Altro) ---------- */
-const TABS = ['zaino', 'materie', 'premi', 'altro'];
+const TABS = ['zaino', 'materie', 'premi', 'camera', 'altro'];
 function showTab(name) {
   if (!TABS.includes(name)) name = 'zaino';
   if (name !== 'altro') lockParent();
@@ -4971,6 +4971,7 @@ function showTab(name) {
   document.querySelectorAll('.tabbtn[data-tab]').forEach((b) => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   try { sessionStorage.setItem('zaino_tab', name); } catch (e) { /* niente */ }
   window.scrollTo(0, 0);
+  if (name === 'camera' && typeof renderRoomSections === 'function') renderRoomSections();
 }
 $('tabbar').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 let startTab = 'zaino'; try { startTab = sessionStorage.getItem('zaino_tab') || 'zaino'; } catch (e) { /* niente */ }
@@ -5126,7 +5127,7 @@ const GS = {
     title: '🎁 Premi e figurine',
     bubble: () => 'Quasi finito! Questa parte è per i genitori: i premi per chi prepara bene lo zaino.',
     body: () => `<ul class="wl-list guide-feat">
-        <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 6 al giorno).</div></li>
+        <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 4 al giorno).</div></li>
         <li><span aria-hidden="true">🎡</span><div>Con lo zaino al 100% si gira la <b>ruota dei premi</b>: premi simbolici, privilegi e qualche premio vero.</div></li>
         <li><span aria-hidden="true">👨‍👩‍👧</span><div><b>Genitori:</b> i premi li decidete voi. Potete cambiarli o aggiungerne quando volete.</div></li></ul>
       <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi della ruota</button>
@@ -5339,3 +5340,503 @@ document.addEventListener('change', (e) => {
   const r = document.querySelector('input[name="' + tn + '"][value="' + th + '"]'); if (r) r.checked = true;
   if (t.name === 'g-avatar') { guide.theme = th; document.documentElement.dataset.theme = th; }
 });
+
+/* ========== Missione Riordina la Camera (v61) ========== */
+const ROOM_SECTIONS = [
+  { id: 'desk', name: 'Scrivania & Studio', emoji: '📚', xp: 30, freq: 'daily', accent: '#5f8f86',
+    criteria: 'Piano libero da fogli sparsi, libri e quaderni impilati o nello zaino, penne nell\'astuccio, cavi ordinati.' },
+  { id: 'bed', name: 'Letto & Cuscini', emoji: '🛏️', xp: 20, freq: 'daily', accent: '#8b7ec8',
+    criteria: 'Coperta o piumone ben tirati, cuscini sistemati, nessun indumento o oggetto lasciato sopra il materasso.' },
+  { id: 'floor', name: 'Pavimento & Giochi', emoji: '🧸', xp: 35, freq: 'daily', accent: '#e07a5f',
+    criteria: 'Passaggio completamente libero, giochi e costruzioni riposti nei contenitori, vestiti sporchi nel cesto.' },
+  { id: 'shelves', name: 'Mensole & Armadio', emoji: '🗄️', xp: 40, freq: 'weekly', accent: '#3d8bfd',
+    criteria: 'Libri allineati sugli scaffali, ante chiuse, ripiani piegati senza cumuli disordinati.' }
+];
+const ROOM_COMBO_XP = 50;
+const ROOM_PIN_KEY = 'zaino_parent_pin_v1';
+const ROOM_STATE_KEY = 'zaino_room_missions_v1';
+const ROOM_HASH_KEY = 'zaino_room_photo_hashes_v1';
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function weekKey() {
+  const d = new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+  return d.getFullYear() + '-W' + String(week).padStart(2, '0');
+}
+
+function defaultRoomState() {
+  const st = { sections: {}, comboAwarded: '', hashes: [] };
+  ROOM_SECTIONS.forEach((s) => {
+    st.sections[s.id] = { status: 'todo', beforeId: null, afterId: null, period: '', approvedAt: '', xpGiven: false };
+  });
+  return st;
+}
+
+function loadRoomState() {
+  const raw = store.get(ROOM_STATE_KEY, null);
+  const base = defaultRoomState();
+  if (!raw || typeof raw !== 'object') return base;
+  ROOM_SECTIONS.forEach((s) => {
+    const r = raw.sections && raw.sections[s.id];
+    if (!r) return;
+    base.sections[s.id] = {
+      status: ['todo', 'progress', 'pending', 'done'].includes(r.status) ? r.status : 'todo',
+      beforeId: typeof r.beforeId === 'string' ? r.beforeId : null,
+      afterId: typeof r.afterId === 'string' ? r.afterId : null,
+      period: typeof r.period === 'string' ? r.period : '',
+      approvedAt: typeof r.approvedAt === 'string' ? r.approvedAt : '',
+      xpGiven: r.xpGiven === true
+    };
+  });
+  base.comboAwarded = typeof raw.comboAwarded === 'string' ? raw.comboAwarded : '';
+  base.hashes = Array.isArray(raw.hashes) ? raw.hashes.filter((h) => typeof h === 'string').slice(-200) : [];
+  return base;
+}
+
+let roomState = loadRoomState();
+const saveRoomState = () => store.set(ROOM_STATE_KEY, roomState, true);
+
+/* IndexedDB for photos */
+const ROOM_DB_NAME = 'zaino-room-photos';
+const ROOM_DB_STORE = 'photos';
+let roomDbPromise = null;
+
+function openRoomDb() {
+  if (roomDbPromise) return roomDbPromise;
+  roomDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(ROOM_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(ROOM_DB_STORE)) db.createObjectStore(ROOM_DB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return roomDbPromise;
+}
+
+async function idbPut(key, value) {
+  const db = await openRoomDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ROOM_DB_STORE, 'readwrite');
+    tx.objectStore(ROOM_DB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbGet(key) {
+  const db = await openRoomDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ROOM_DB_STORE, 'readonly');
+    const req = tx.objectStore(ROOM_DB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDel(key) {
+  const db = await openRoomDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ROOM_DB_STORE, 'readwrite');
+    tx.objectStore(ROOM_DB_STORE).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function compressImageFile(file, maxW = 800, quality = 0.7) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, maxW / bmp.width);
+  const w = Math.max(1, Math.round(bmp.width * scale));
+  const h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
+  return blob;
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function simpleFileHash(file) {
+  const slice = file.slice(0, Math.min(file.size, 65536));
+  const buf = await slice.arrayBuffer();
+  const view = new Uint8Array(buf);
+  let h = file.size * 31 + (file.lastModified || 0);
+  for (let i = 0; i < view.length; i += 64) h = (h * 33 + view[i]) >>> 0;
+  return h.toString(16) + '-' + file.size;
+}
+
+function currentPeriod(sec) {
+  return sec.freq === 'weekly' ? weekKey() : todayISO();
+}
+
+function refreshRoomPeriods() {
+  let changed = false;
+  ROOM_SECTIONS.forEach((s) => {
+    const st = roomState.sections[s.id];
+    const per = currentPeriod(s);
+    if (st.period && st.period !== per && st.status === 'done') {
+      /* period rolled over: reset */
+      st.status = 'todo';
+      st.beforeId = null;
+      st.afterId = null;
+      st.period = '';
+      st.approvedAt = '';
+      st.xpGiven = false;
+      changed = true;
+    }
+  });
+  if (roomState.comboAwarded && roomState.comboAwarded !== todayISO()) {
+    /* combo is daily; leave the flag until new day awards */
+  }
+  if (changed) saveRoomState();
+}
+
+function roomSectionStatusLabel(status) {
+  return ({ todo: 'Da fare', progress: 'In corso', pending: 'In verifica', done: 'Approvata' })[status] || status;
+}
+
+function renderRoomSections() {
+  refreshRoomPeriods();
+  const wrap = $('room-sections');
+  if (!wrap) return;
+  wrap.innerHTML = ROOM_SECTIONS.map((s) => {
+    const st = roomState.sections[s.id];
+    const status = st.status;
+    return `<article class="room-section-card status-${status}" data-room-sec="${s.id}" style="--room-accent:${s.accent}">
+      <div class="room-sec-head">
+        <div class="room-sec-ico" aria-hidden="true">${s.emoji}</div>
+        <div class="room-sec-info">
+          <h3>${esc(s.name)}</h3>
+          <div class="room-sec-meta">
+            <span class="room-xp-pill">⭐ +${s.xp} XP</span>
+            <span class="room-freq-pill">${s.freq === 'weekly' ? 'Settimanale' : 'Giornaliera'}</span>
+            <span class="room-status-badge ${status}">${roomSectionStatusLabel(status)}</span>
+          </div>
+        </div>
+      </div>
+      <p class="room-sec-criteria">${esc(s.criteria)}</p>
+      <div class="room-sec-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-room-open="${s.id}">
+          ${status === 'todo' ? '🚀 Inizia' : status === 'pending' ? '👀 Vedi e approva' : status === 'done' ? '✅ Completata' : '📸 Continua'}
+        </button>
+      </div>
+    </article>`;
+  }).join('');
+
+  /* combo progress */
+  const daily = ROOM_SECTIONS.filter((s) => s.freq === 'daily');
+  const doneToday = daily.filter((s) => {
+    const st = roomState.sections[s.id];
+    return st.status === 'done' && st.period === todayISO();
+  }).length;
+  const fill = $('room-combo-fill');
+  const statusEl = $('room-combo-status');
+  if (fill) fill.style.width = Math.round((doneToday / daily.length) * 100) + '%';
+  if (statusEl) {
+    if (roomState.comboAwarded === todayISO()) statusEl.textContent = `Combo già riscattata oggi! 🎉 (+${ROOM_COMBO_XP} XP + bustina + ticket)`;
+    else statusEl.textContent = `${doneToday} / ${daily.length} sezioni giornaliere completate oggi`;
+  }
+  /* collegamento premi: bustine rimaste oggi + ticket */
+  const rewardsEl = $('room-rewards-status');
+  if (rewardsEl) {
+    let left = PACK_DAILY_CAP;
+    try { if (typeof packRoom === 'function') left = packRoom(); } catch (e) {}
+    const tickets = (typeof rewards !== 'undefined' && rewards && rewards.tickets) ? rewards.tickets : 0;
+    const packs = (game && game.packs) ? game.packs : 0;
+    rewardsEl.innerHTML = `🎴 Bustine oggi: <b>${left}</b> ancora disponibili (max ${PACK_DAILY_CAP}/giorno) · in mano: <b>${packs}</b><br>🎟️ Ticket premi: <b>${tickets}</b> · usali per la ricompensa di fine mese`;
+  }
+}
+
+let roomDlgSecId = null;
+
+async function openRoomSection(id) {
+  const s = ROOM_SECTIONS.find((x) => x.id === id);
+  if (!s) return;
+  roomDlgSecId = id;
+  const st = roomState.sections[id];
+  $('room-dlg-title').textContent = s.emoji + ' ' + s.name;
+  $('room-dlg-criteria').textContent = s.criteria;
+  $('room-dlg-status').textContent = 'Stato: ' + roomSectionStatusLabel(st.status) + (st.xpGiven ? ` · +${s.xp} XP assegnati` : '');
+
+  const setPreview = async (which, key) => {
+    const box = $(`room-${which}-preview`);
+    if (!key) { box.innerHTML = '<span class="muted small">Nessuna foto</span>'; return; }
+    const data = await idbGet(key);
+    if (data) box.innerHTML = `<img src="${data}" alt="Foto ${which}">`;
+    else box.innerHTML = '<span class="muted small">Foto non trovata</span>';
+  };
+  await setPreview('before', st.beforeId);
+  await setPreview('after', st.afterId);
+
+  const canSubmit = st.beforeId && st.afterId && st.status !== 'pending' && st.status !== 'done';
+  $('btn-room-submit').disabled = !canSubmit;
+  $('btn-room-submit').classList.toggle('hidden', st.status === 'pending' || st.status === 'done');
+  $('btn-room-reset').classList.toggle('hidden', st.status === 'todo' && !st.beforeId);
+
+  /* if pending, offer parent approve from dialog */
+  if (st.status === 'pending') {
+    $('btn-room-submit').classList.add('hidden');
+    // show approve button via status text
+  }
+
+  const dlg = $('dlg-room-section');
+  if (dlg && !dlg.open) dlg.showModal();
+}
+
+async function handleRoomPhoto(which, file) {
+  if (!roomDlgSecId || !file || !file.type.startsWith('image/')) return;
+  const s = ROOM_SECTIONS.find((x) => x.id === roomDlgSecId);
+  const st = roomState.sections[roomDlgSecId];
+  if (st.status === 'done') { toast('Sezione già approvata per questo periodo'); return; }
+
+  try {
+    const hash = await simpleFileHash(file);
+    if (roomState.hashes.includes(hash)) {
+      toast('Questa foto è già stata usata. Scattane una nuova!');
+      return;
+    }
+    const blob = await compressImageFile(file);
+    const dataUrl = await blobToDataURL(blob);
+    const key = `room-${roomDlgSecId}-${which}-${Date.now()}`;
+    await idbPut(key, dataUrl);
+
+    /* cleanup old */
+    if (which === 'before' && st.beforeId) await idbDel(st.beforeId).catch(() => {});
+    if (which === 'after' && st.afterId) await idbDel(st.afterId).catch(() => {});
+
+    if (which === 'before') {
+      st.beforeId = key;
+      if (st.status === 'todo') st.status = 'progress';
+    } else {
+      st.afterId = key;
+    }
+    roomState.hashes.push(hash);
+    if (roomState.hashes.length > 200) roomState.hashes = roomState.hashes.slice(-150);
+    st.period = currentPeriod(s);
+    saveRoomState();
+
+    const preview = $(`room-${which}-preview`);
+    if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Foto ${which}">`;
+
+    const canSubmit = st.beforeId && st.afterId && st.status !== 'pending' && st.status !== 'done';
+    $('btn-room-submit').disabled = !canSubmit;
+    $('btn-room-reset').classList.remove('hidden');
+    $('room-dlg-status').textContent = 'Stato: ' + roomSectionStatusLabel(st.status);
+    renderRoomSections();
+    toast(which === 'before' ? 'Foto Prima salvata 📸' : 'Foto Dopo salvata ✨');
+  } catch (err) {
+    console.error(err);
+    toast('Errore nel salvataggio della foto');
+  }
+}
+
+function submitRoomForReview() {
+  if (!roomDlgSecId) return;
+  const st = roomState.sections[roomDlgSecId];
+  if (!st.beforeId || !st.afterId) return;
+  st.status = 'pending';
+  saveRoomState();
+  renderRoomSections();
+  $('btn-room-submit').disabled = true;
+  $('btn-room-submit').classList.add('hidden');
+  $('room-dlg-status').textContent = 'Stato: In verifica — aspetta il genitore';
+  toast('Inviato per verifica genitore 🔒');
+  /* auto-open approve if parent wants */
+}
+
+async function openRoomApprove(id) {
+  roomDlgSecId = id;
+  const s = ROOM_SECTIONS.find((x) => x.id === id);
+  const st = roomState.sections[id];
+  if (!st || st.status !== 'pending') return;
+  const photos = $('room-approve-photos');
+  const before = st.beforeId ? await idbGet(st.beforeId) : null;
+  const after = st.afterId ? await idbGet(st.afterId) : null;
+  photos.innerHTML = `
+    <div class="room-photo-box"><span class="room-photo-label">📸 Prima</span><div class="room-photo-preview">${before ? `<img src="${before}" alt="Prima">` : '—'}</div></div>
+    <div class="room-photo-box"><span class="room-photo-label">✨ Dopo</span><div class="room-photo-preview">${after ? `<img src="${after}" alt="Dopo">` : '—'}</div></div>`;
+  $('room-pin-input').value = '';
+  const pinSet = !!store.get(ROOM_PIN_KEY, null);
+  $('room-pin-hint').textContent = pinSet
+    ? 'Digita il PIN genitore impostato in Altro → Zona genitori.'
+    : 'Nessun PIN impostato: usa 0000 oppure impostalo in Altro → Zona genitori.';
+  const dlg = $('dlg-room-approve');
+  if (dlg && !dlg.open) dlg.showModal();
+}
+
+function getParentPin() {
+  const p = store.get(ROOM_PIN_KEY, null);
+  return (typeof p === 'string' && /^\d{4}$/.test(p)) ? p : '0000';
+}
+
+function awardRoomXp(amount, reason) {
+  game.xp = Math.min(1000000, (game.xp || 0) + amount);
+  saveGame();
+  try { if (typeof renderGame === 'function') renderGame(); } catch (e) {}
+  try { if (typeof confetti === 'function') confetti(); } catch (e) {}
+  toast(`+${amount} XP · ${reason} ⭐`);
+}
+
+function awardRoomTicket(n) {
+  if (!n) return;
+  const next = Object.assign({}, rewards, {
+    tickets: Math.min(1000000, (rewards.tickets || 0) + n)
+  });
+  if (store.set(KEYS.rewards, next)) {
+    rewards = next;
+    try {
+      const el = $('ticket-n'); if (el) el.textContent = String(rewards.tickets || 0);
+      const el2 = $('ticket-count'); if (el2) el2.textContent = `Ticket accumulati: ${rewards.tickets}.`;
+    } catch (e) {}
+  }
+}
+
+function checkRoomCombo() {
+  const daily = ROOM_SECTIONS.filter((s) => s.freq === 'daily');
+  const allDone = daily.every((s) => {
+    const st = roomState.sections[s.id];
+    return st.status === 'done' && st.period === todayISO();
+  });
+  if (allDone && roomState.comboAwarded !== todayISO()) {
+    roomState.comboAwarded = todayISO();
+    saveRoomState();
+    awardRoomXp(ROOM_COMBO_XP, 'Combo Camera Completa');
+    /* Combo: 1 bustina (rispetta il tetto giornaliero) + 1 ticket premio */
+    if (typeof earnPacks === 'function') earnPacks(1, 'Combo Camera', false);
+    awardRoomTicket(1);
+    toast('🎟️ +1 ticket premio per la ricompensa di fine mese!');
+  }
+}
+
+function approveRoomSection() {
+  const pin = ($('room-pin-input').value || '').trim();
+  if (pin !== getParentPin()) {
+    toast('PIN non corretto');
+    return;
+  }
+  if (!roomDlgSecId) return;
+  const s = ROOM_SECTIONS.find((x) => x.id === roomDlgSecId);
+  const st = roomState.sections[roomDlgSecId];
+  if (st.status !== 'pending') return;
+  st.status = 'done';
+  st.approvedAt = new Date().toISOString();
+  st.period = currentPeriod(s);
+  if (!st.xpGiven) {
+    st.xpGiven = true;
+    awardRoomXp(s.xp, s.name);
+    /* Ogni sezione approvata: 1 bustina (rispetta PACK_DAILY_CAP, il resto va in coda) */
+    if (typeof earnPacks === 'function') earnPacks(1, s.name, false);
+  }
+  /* delete approved photos to free space (as per PDF) */
+  const toDel = [st.beforeId, st.afterId].filter(Boolean);
+  st.beforeId = null;
+  st.afterId = null;
+  saveRoomState();
+  toDel.forEach((k) => idbDel(k).catch(() => {}));
+  checkRoomCombo();
+  renderRoomSections();
+  try { if (typeof renderGame === 'function') renderGame(); } catch (e) {}
+  const dlg = $('dlg-room-approve');
+  if (dlg && dlg.open) dlg.close();
+  const dlg2 = $('dlg-room-section');
+  if (dlg2 && dlg2.open) dlg2.close();
+  toast('Missione approvata! Bravo! 🎉');
+}
+
+function rejectRoomSection() {
+  if (!roomDlgSecId) return;
+  const st = roomState.sections[roomDlgSecId];
+  st.status = 'progress';
+  saveRoomState();
+  renderRoomSections();
+  const dlg = $('dlg-room-approve');
+  if (dlg && dlg.open) dlg.close();
+  toast('Foto rifiutate. Si può ritentare.');
+}
+
+function resetRoomSection() {
+  if (!roomDlgSecId) return;
+  const st = roomState.sections[roomDlgSecId];
+  if (st.status === 'done') { toast('Già approvata per questo periodo'); return; }
+  const keys = [st.beforeId, st.afterId].filter(Boolean);
+  st.status = 'todo';
+  st.beforeId = null;
+  st.afterId = null;
+  st.approvedAt = '';
+  saveRoomState();
+  keys.forEach((k) => idbDel(k).catch(() => {}));
+  renderRoomSections();
+  openRoomSection(roomDlgSecId);
+  toast('Missione azzerata');
+}
+
+/* Event wiring */
+document.addEventListener('click', (e) => {
+  const openBtn = e.target.closest('[data-room-open]');
+  if (openBtn) {
+    const id = openBtn.dataset.roomOpen;
+    const st = roomState.sections[id];
+    if (st && st.status === 'pending') openRoomApprove(id);
+    else openRoomSection(id);
+  }
+});
+
+const roomBeforeInput = $('room-before-input');
+const roomAfterInput = $('room-after-input');
+if (roomBeforeInput) roomBeforeInput.addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (f) handleRoomPhoto('before', f);
+});
+if (roomAfterInput) roomAfterInput.addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (f) handleRoomPhoto('after', f);
+});
+
+const btnSubmit = $('btn-room-submit');
+if (btnSubmit) btnSubmit.addEventListener('click', submitRoomForReview);
+const btnReset = $('btn-room-reset');
+if (btnReset) btnReset.addEventListener('click', resetRoomSection);
+const btnApprove = $('btn-room-approve');
+if (btnApprove) btnApprove.addEventListener('click', approveRoomSection);
+const btnReject = $('btn-room-reject');
+if (btnReject) btnReject.addEventListener('click', rejectRoomSection);
+
+/* PIN save */
+const btnSavePin = $('btn-save-pin');
+if (btnSavePin) btnSavePin.addEventListener('click', () => {
+  const a = ($('set-parent-pin').value || '').trim();
+  const b = ($('set-parent-pin2').value || '').trim();
+  if (!/^\d{4}$/.test(a)) { toast('Il PIN deve essere di 4 cifre'); return; }
+  if (a !== b) { toast('I due PIN non coincidono'); return; }
+  store.set(ROOM_PIN_KEY, a, true);
+  $('set-parent-pin').value = '';
+  $('set-parent-pin2').value = '';
+  const st = $('pin-status');
+  if (st) st.textContent = 'PIN salvato ✅';
+  toast('PIN genitore salvato');
+});
+
+/* initial + tab click fallback for room sections */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab="camera"]');
+  if (b) setTimeout(() => { if (typeof renderRoomSections === 'function') renderRoomSections(); }, 30);
+});
+if (typeof $ === 'function' && $('room-sections')) {
+  try { renderRoomSections(); } catch (e) {}
+}
