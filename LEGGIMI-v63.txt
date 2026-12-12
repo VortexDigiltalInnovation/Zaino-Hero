@@ -1,0 +1,21 @@
+Zaino Hero v63 — Tetto bustine 3, XP più impegnativi, nuove evoluzioni
+
+Bustine:
+- Massimo 3 bustine al giorno (prima 4, poi 6).
+- Vale per zaino, livelli, traguardi e missione Camera; il surplus va in coda.
+
+Progressione XP:
+- Curva più ripida (~1,6× rispetto a v60): livello 100 ≈ 72.000 XP (prima ~44.000).
+- Formula: XP(livello i) ≈ 6,5·i² + 80·i (arrotondato a decine).
+
+Nuove forme evolutive (oltre Leggenda 👑):
+  11. Guardiano dell'Ordine 🧹  (liv. 101–110)
+  12. Maestro delle Missioni 🎯  (liv. 111–120)
+  13. Titano dello Zaino 🗿     (liv. 121–130)
+  14. Spirito Cosmico 🌌        (liv. 131–140)
+  15. Divinità dello Studio ✨  (liv. 141–150)
+
+Totale: 150 livelli in 15 gradi. I punti XP già guadagnati restano; serve più impegno per salire.
+I traguardi di livello si aggiornano automaticamente alle nuove soglie.
+
+Aggiornamento: sostituire sul server tutti i file della cartella zaino.

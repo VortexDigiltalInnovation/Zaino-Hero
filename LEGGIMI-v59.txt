@@ -1,9 +1,0 @@
-Zaino Hero v59 — Musica che cambia
-
-- Nuova modalita "Mix" (predefinita): a fine brano la musica passa al successivo
-  (home: Platform classico <-> Platform 8 bit; missione: Corsa d avventura <-> Corsa 8 bit).
-- A ogni apertura parte da un brano diverso.
-- Chi aveva la modalita automatica di prima passa al Mix una sola volta.
-- Dopo le 19:30 resta la ninna nanna (e un solo brano scelto a mano resta fisso).
-
-Aggiornamento: sostituire sul server tutti i file della cartella zaino.
