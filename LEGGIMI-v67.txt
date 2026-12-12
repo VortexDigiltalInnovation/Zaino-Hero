@@ -1,0 +1,9 @@
+Zaino Hero v67 — Fix avvio (schermata vuota)
+
+- Boot e render resi null-safe: un elemento mancante non blocca più tutta l’app
+- Auto-pulizia cache al cambio versione: non forza più il reload immediato (evitava schermata nera / loop)
+- Fallback versione inline nell’HTML se version.js non carica
+- Assegnazione immagini logo/icone protetta da errori
+
+Dopo il deploy: chiudi completamente l’app (da task switcher), riaprila.
+Se ancora vuota: Altro → Pulisci cache, oppure cancella dati sito dal browser e riapri.
