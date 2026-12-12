@@ -1,0 +1,9 @@
+Zaino Hero v65 — Sezioni Camera sempre visibili
+
+Fix critico scheda Camera:
+- Le 4 sezioni (Scrivania, Letto, Pavimento, Mensole) sono ora nell'HTML statico
+  e restano visibili anche se lo script di aggiornamento stato non parte.
+- renderRoomSections aggiorna solo stato/bottoni senza cancellare le card.
+- CSS forzato: display flex + visibility sulle card sezione.
+
+Dopo il deploy: Altro → Pulisci cache oppure Forza aggiornamento.

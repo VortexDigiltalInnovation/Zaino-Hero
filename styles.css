@@ -1345,7 +1345,14 @@ html.xmas-edition body::after{
 .sc-nx .cf-scene::after{height:28%;background:repeating-linear-gradient(90deg,#c41e3a 0 6cqw,#165b33 6cqw 12cqw);opacity:.85}
 
 /* ========== Missione Riordina la Camera — carte premium ========== */
-.room-sections { gap: 14px; }
+.room-sections {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  margin: 4px 0 8px;
+  min-height: 40px;
+}
+.room-section-card { display: block !important; visibility: visible !important; opacity: 1 !important; }
 
 .room-section-card {
   position: relative;

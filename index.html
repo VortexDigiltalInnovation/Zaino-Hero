@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body>
 
@@ -272,7 +272,76 @@
       <p class="muted small" id="room-rewards-status" style="margin-top:8px"></p>
     </section>
 
-    <div id="room-sections" class="room-sections stack"></div>
+    <div id="room-sections" class="room-sections stack">
+      <article class="room-section-card status-todo" data-room-sec="desk" style="--room-accent:#5f8f86">
+        <div class="room-sec-head">
+          <div class="room-sec-ico" aria-hidden="true">📚</div>
+          <div class="room-sec-info">
+            <h3>Scrivania &amp; Studio</h3>
+            <div class="room-sec-meta">
+              <span class="room-xp-pill">⭐ +30 XP</span>
+              <span class="room-freq-pill">Giornaliera</span>
+              <span class="room-status-badge todo">Da fare</span>
+            </div>
+          </div>
+        </div>
+        <p class="room-sec-criteria">Piano libero da fogli sparsi, libri e quaderni impilati o nello zaino, penne nell'astuccio, cavi ordinati.</p>
+        <div class="room-sec-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-room-open="desk">🚀 Inizia</button>
+        </div>
+      </article>
+      <article class="room-section-card status-todo" data-room-sec="bed" style="--room-accent:#8b7ec8">
+        <div class="room-sec-head">
+          <div class="room-sec-ico" aria-hidden="true">🛏️</div>
+          <div class="room-sec-info">
+            <h3>Letto &amp; Cuscini</h3>
+            <div class="room-sec-meta">
+              <span class="room-xp-pill">⭐ +20 XP</span>
+              <span class="room-freq-pill">Giornaliera</span>
+              <span class="room-status-badge todo">Da fare</span>
+            </div>
+          </div>
+        </div>
+        <p class="room-sec-criteria">Coperta o piumone ben tirati, cuscini sistemati, nessun indumento o oggetto lasciato sopra il materasso.</p>
+        <div class="room-sec-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-room-open="bed">🚀 Inizia</button>
+        </div>
+      </article>
+      <article class="room-section-card status-todo" data-room-sec="floor" style="--room-accent:#e07a5f">
+        <div class="room-sec-head">
+          <div class="room-sec-ico" aria-hidden="true">🧸</div>
+          <div class="room-sec-info">
+            <h3>Pavimento &amp; Giochi</h3>
+            <div class="room-sec-meta">
+              <span class="room-xp-pill">⭐ +35 XP</span>
+              <span class="room-freq-pill">Giornaliera</span>
+              <span class="room-status-badge todo">Da fare</span>
+            </div>
+          </div>
+        </div>
+        <p class="room-sec-criteria">Passaggio completamente libero, giochi e costruzioni riposti nei contenitori, vestiti sporchi nel cesto.</p>
+        <div class="room-sec-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-room-open="floor">🚀 Inizia</button>
+        </div>
+      </article>
+      <article class="room-section-card status-todo" data-room-sec="shelves" style="--room-accent:#3d8bfd">
+        <div class="room-sec-head">
+          <div class="room-sec-ico" aria-hidden="true">🗄️</div>
+          <div class="room-sec-info">
+            <h3>Mensole &amp; Armadio</h3>
+            <div class="room-sec-meta">
+              <span class="room-xp-pill">⭐ +40 XP</span>
+              <span class="room-freq-pill">Settimanale</span>
+              <span class="room-status-badge todo">Da fare</span>
+            </div>
+          </div>
+        </div>
+        <p class="room-sec-criteria">Libri allineati sugli scaffali, ante chiuse, ripiani piegati senza cumuli disordinati.</p>
+        <div class="room-sec-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-room-open="shelves">🚀 Inizia</button>
+        </div>
+      </article>
+    </div>
 
     <section class="card stack room-help">
       <details class="mini-details">
@@ -646,6 +715,6 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="app.js?v=64"></script>
+<script src="app.js?v=65"></script>
 </body>
 </html>

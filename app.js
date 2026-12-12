@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '64';
+const APP_VERSION = '65';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -5595,56 +5595,63 @@ function roomSectionStatusLabel(status) {
 }
 
 function renderRoomSections() {
-  try { refreshRoomPeriods(); } catch (e) { console.warn(e); }
-  const wrap = $('room-sections');
-  if (!wrap) return;
-  if (!roomState || !roomState.sections) roomState = loadRoomState();
-  wrap.innerHTML = ROOM_SECTIONS.map((s) => {
-    const st = roomState.sections[s.id] || { status: 'todo', beforeId: null, afterId: null, period: '', approvedAt: '', xpGiven: false };
+  try { refreshRoomPeriods(); } catch (e) { console.warn('refreshRoomPeriods', e); }
+  const wrap = document.getElementById('room-sections');
+  if (!wrap) { console.warn('room-sections missing'); return; }
+  try {
+    if (!roomState || !roomState.sections) roomState = loadRoomState();
+  } catch (e) { console.warn(e); roomState = { sections: {}, comboAwarded: '', hashes: [] }; }
+
+  const label = (status) => ({ todo: 'Da fare', progress: 'In corso', pending: 'In verifica', done: 'Approvata' })[status] || status;
+  const btnLabel = (status) => status === 'todo' ? '🚀 Inizia' : status === 'pending' ? '👀 Vedi e approva' : status === 'done' ? '✅ Completata' : '📸 Continua';
+
+  /* Aggiorna le card già presenti in HTML; se mancano, le crea */
+  ROOM_SECTIONS.forEach((s) => {
+    let st = (roomState.sections && roomState.sections[s.id]) || { status: 'todo', beforeId: null, afterId: null, period: '', approvedAt: '', xpGiven: false };
+    if (!roomState.sections) roomState.sections = {};
     roomState.sections[s.id] = st;
     const status = st.status || 'todo';
-    return `<article class="room-section-card status-${status}" data-room-sec="${s.id}" style="--room-accent:${s.accent}">
-      <div class="room-sec-head">
-        <div class="room-sec-ico" aria-hidden="true">${s.emoji}</div>
-        <div class="room-sec-info">
-          <h3>${esc(s.name)}</h3>
-          <div class="room-sec-meta">
-            <span class="room-xp-pill">⭐ +${s.xp} XP</span>
-            <span class="room-freq-pill">${s.freq === 'weekly' ? 'Settimanale' : 'Giornaliera'}</span>
-            <span class="room-status-badge ${status}">${roomSectionStatusLabel(status)}</span>
-          </div>
-        </div>
-      </div>
-      <p class="room-sec-criteria">${esc(s.criteria)}</p>
-      <div class="room-sec-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-room-open="${s.id}">
-          ${status === 'todo' ? '🚀 Inizia' : status === 'pending' ? '👀 Vedi e approva' : status === 'done' ? '✅ Completata' : '📸 Continua'}
-        </button>
-      </div>
-    </article>`;
-  }).join('');
+    let card = wrap.querySelector('[data-room-sec="' + s.id + '"]');
+    if (!card) {
+      card = document.createElement('article');
+      card.className = 'room-section-card';
+      card.dataset.roomSec = s.id;
+      card.style.setProperty('--room-accent', s.accent || '#5f8f86');
+      card.innerHTML = '<div class="room-sec-head"><div class="room-sec-ico" aria-hidden="true">' + s.emoji + '</div><div class="room-sec-info"><h3></h3><div class="room-sec-meta"><span class="room-xp-pill"></span><span class="room-freq-pill"></span><span class="room-status-badge"></span></div></div></div><p class="room-sec-criteria"></p><div class="room-sec-actions"><button class="btn btn-primary btn-sm" type="button" data-room-open="' + s.id + '"></button></div>';
+      wrap.appendChild(card);
+    }
+    card.className = 'room-section-card status-' + status;
+    card.style.setProperty('--room-accent', s.accent || '#5f8f86');
+    const h3 = card.querySelector('h3'); if (h3) h3.textContent = s.name;
+    const ico = card.querySelector('.room-sec-ico'); if (ico) ico.textContent = s.emoji;
+    const xp = card.querySelector('.room-xp-pill'); if (xp) xp.textContent = '⭐ +' + s.xp + ' XP';
+    const freq = card.querySelector('.room-freq-pill'); if (freq) freq.textContent = s.freq === 'weekly' ? 'Settimanale' : 'Giornaliera';
+    const badge = card.querySelector('.room-status-badge');
+    if (badge) { badge.className = 'room-status-badge ' + status; badge.textContent = label(status); }
+    const crit = card.querySelector('.room-sec-criteria'); if (crit) crit.textContent = s.criteria;
+    const btn = card.querySelector('[data-room-open]'); if (btn) { btn.dataset.roomOpen = s.id; btn.textContent = btnLabel(status); }
+  });
 
   /* combo progress */
   const daily = ROOM_SECTIONS.filter((s) => s.freq === 'daily');
   const doneToday = daily.filter((s) => {
     const st = roomState.sections[s.id];
-    return st.status === 'done' && st.period === todayISO();
+    return st && st.status === 'done' && st.period === todayISO();
   }).length;
-  const fill = $('room-combo-fill');
-  const statusEl = $('room-combo-status');
-  if (fill) fill.style.width = Math.round((doneToday / daily.length) * 100) + '%';
+  const fill = document.getElementById('room-combo-fill');
+  const statusEl = document.getElementById('room-combo-status');
+  if (fill) fill.style.width = Math.round((doneToday / Math.max(1, daily.length)) * 100) + '%';
   if (statusEl) {
-    if (roomState.comboAwarded === todayISO()) statusEl.textContent = `Combo già riscattata oggi! 🎉 (+${ROOM_COMBO_XP} XP + bustina + ticket)`;
-    else statusEl.textContent = `${doneToday} / ${daily.length} sezioni giornaliere completate oggi`;
+    if (roomState.comboAwarded === todayISO()) statusEl.textContent = 'Combo già riscattata oggi! 🎉 (+' + ROOM_COMBO_XP + ' XP + bustina + ticket)';
+    else statusEl.textContent = doneToday + ' / ' + daily.length + ' sezioni giornaliere completate oggi';
   }
-  /* collegamento premi: bustine rimaste oggi + ticket */
-  const rewardsEl = $('room-rewards-status');
+  const rewardsEl = document.getElementById('room-rewards-status');
   if (rewardsEl) {
-    let left = PACK_DAILY_CAP;
+    let left = typeof PACK_DAILY_CAP !== 'undefined' ? PACK_DAILY_CAP : 3;
     try { if (typeof packRoom === 'function') left = packRoom(); } catch (e) {}
     const tickets = (typeof rewards !== 'undefined' && rewards && rewards.tickets) ? rewards.tickets : 0;
-    const packs = (game && game.packs) ? game.packs : 0;
-    rewardsEl.innerHTML = `🎴 Bustine oggi: <b>${left}</b> ancora disponibili (max ${PACK_DAILY_CAP}/giorno) · in mano: <b>${packs}</b><br>🎟️ Ticket premi: <b>${tickets}</b> · usali per la ricompensa di fine mese`;
+    const packs = (typeof game !== 'undefined' && game && game.packs) ? game.packs : 0;
+    rewardsEl.innerHTML = '🎴 Bustine oggi: <b>' + left + '</b> ancora disponibili (max ' + (typeof PACK_DAILY_CAP !== 'undefined' ? PACK_DAILY_CAP : 3) + '/giorno) · in mano: <b>' + packs + '</b><br>🎟️ Ticket premi: <b>' + tickets + '</b>';
   }
 }
 
