@@ -11,7 +11,7 @@ const IMG = {
 
 document.querySelectorAll('[data-img]').forEach((el) => { el.src = IMG[el.dataset.img]; });
 const FRESH_INSTALL = (() => { try { return !localStorage.getItem('zaino_kids_v1') && !localStorage.getItem('zaino_subjects_multi') && !localStorage.getItem('zaino_schedule') && !localStorage.getItem('zaino_onboarded'); } catch (e) { return false; } })();
-const APP_VERSION = '63';
+const APP_VERSION = '62';
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
@@ -442,18 +442,11 @@ function renderHistory() {
 }
 
 /* ---------- gioco: punti, livelli, adesivi, missione ---------- */
-/* 150 livelli in 15 gradi da 10: curva più impegnativa (circa 1,6× XP rispetto a prima).
-   Livello 100 ≈ 70.000 XP; livello 150 ≈ 180.000 XP. Nuove forme evolutive oltre Leggenda. */
-const LEVEL_TIERS = [
-  ['Recluta', '🐣'], ['Esploratore', '🧭'], ['Cavaliere', '🛡️'], ['Campione', '🏅'], ['Eroe', '🦸'],
-  ['Super Eroe', '⚡'], ['Mago dello zaino', '🧙'], ['Astronauta', '🚀'], ['Domatore di draghi', '🐉'], ['Leggenda', '👑'],
-  /* Nuove forme evolutive (v63) */
-  ['Guardiano dell\'Ordine', '🧹'], ['Maestro delle Missioni', '🎯'], ['Titano dello Zaino', '🗿'],
-  ['Spirito Cosmico', '🌌'], ['Divinità dello Studio', '✨']
-];
+/* 100 livelli in 10 gradi da 10: all'inizio si sale quasi ogni giorno, poi serve sempre più impegno (circa 44.000 XP per il 100). */
+const LEVEL_TIERS = [['Recluta', '🐣'], ['Esploratore', '🧭'], ['Cavaliere', '🛡️'], ['Campione', '🏅'], ['Eroe', '🦸'],
+  ['Super Eroe', '⚡'], ['Mago dello zaino', '🧙'], ['Astronauta', '🚀'], ['Domatore di draghi', '🐉'], ['Leggenda', '👑']];
 const LEVEL_MAX = LEVEL_TIERS.length * 10;
-/* Curva XP più ripida: coefficienti alzati (prima 4i²+50i → ora 6,5i²+80i), arrotondati a decine. */
-const levelXp = (i) => (i ? Math.round((6.5 * i * i + 80 * i) / 10) * 10 : 0);
+const levelXp = (i) => (i ? Math.round((4 * i * i + 50 * i) / 10) * 10 : 0);
 const LEVELS = Array.from({ length: LEVEL_MAX }, (_, i) => {
   const [tier, emoji] = LEVEL_TIERS[Math.floor(i / 10)];
   return { n: i + 1, xp: levelXp(i), tier, emoji, name: `${tier} · liv. ${i + 1}` };
@@ -517,9 +510,9 @@ function awardXp(key, amount, label) {
 }
 /* Bustine: quante se ne ricevono per ogni cosa fatta. */
 /* Bustine (v52, più generose): metà zaino 1, zaino pronto 2, ogni 2 livelli 1, ogni traguardo 1 (non quelli dell'album e delle bustine),
-   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. *
+   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 4 bustine al giorno: le altre arrivano nei giorni dopo. */
 const PACKS = { full: 2, half: 1, book: 0, level: 1, badge: 1, gift: 3 };
-const PACK_DAILY_CAP = 3, LEVEL_PACK_EVERY = 2;
+const PACK_DAILY_CAP = 4, LEVEL_PACK_EVERY = 2;
 const PACK_SIZE = 3;
 function awardPack(key, n, why) { if (game.awarded[key]) return; game.awarded[key] = 1; earnPacks(n, why || 'zaino pronto', false, true); }
 function streakInfo() {
@@ -5134,7 +5127,7 @@ const GS = {
     title: '🎁 Premi e figurine',
     bubble: () => 'Quasi finito! Questa parte è per i genitori: i premi per chi prepara bene lo zaino.',
     body: () => `<ul class="wl-list guide-feat">
-        <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 3 al giorno).</div></li>
+        <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 4 al giorno).</div></li>
         <li><span aria-hidden="true">🎡</span><div>Con lo zaino al 100% si gira la <b>ruota dei premi</b>: premi simbolici, privilegi e qualche premio vero.</div></li>
         <li><span aria-hidden="true">👨‍👩‍👧</span><div><b>Genitori:</b> i premi li decidete voi. Potete cambiarli o aggiungerne quando volete.</div></li></ul>
       <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi della ruota</button>
