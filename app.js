@@ -577,14 +577,8 @@ function setCalm(v) {
 }
 try { const cm = $('calm-mode'); if (cm) cm.onchange = () => setCalm(cm.checked); } catch (e) {}
 
-/* Modalità semplice (opzionale): se attiva nasconde Materie / Camera / Scansiona */
-let simpleMode = store.get('zaino_simple', null);
-if (simpleMode === null) simpleMode = false; /* Materie e Camera visibili di default */
-/* Ripristino: se era attiva, la spegniamo così tornano Materie e Camera */
-if (simpleMode === true) {
-  try { store.set('zaino_simple', false, true); } catch (e) {}
-  simpleMode = false;
-}
+/* Modalità: completa (adulti) = default. Semplice = opzionale per il bambino. */
+let simpleMode = store.get('zaino_simple', false) === true;
 function setSimpleMode(v) {
   simpleMode = !!v;
   store.set('zaino_simple', simpleMode, true);
@@ -594,6 +588,11 @@ function setSimpleMode(v) {
     const cur = document.querySelector('.tabbtn[aria-current="page"]');
     const tab = cur && cur.dataset.tab;
     if (simpleMode && tab && !['zaino', 'premi', 'altro'].includes(tab)) showTab('zaino');
+  } catch (e) {}
+  try {
+    toast(simpleMode
+      ? 'Modalità semplice attiva: solo Zaino, Premi e Altro'
+      : 'Modalità completa: tutte le schede visibili');
   } catch (e) {}
 }
 try {
@@ -606,15 +605,20 @@ try {
   document.querySelectorAll('[data-goto-tab]').forEach((b) => {
     b.addEventListener('click', () => {
       const t = b.getAttribute('data-goto-tab');
-      if (t) showTab(t);
+      /* Apertura forzata dalle scorciatoie genitore, anche in modalità semplice */
+      if (t) showTab(t, true);
     });
   });
-  const bsp = $('btn-scan-parent');
-  if (bsp) bsp.addEventListener('click', () => {
-    const scan = $('btn-scan');
-    if (scan) scan.click();
-    else if (typeof openScan === 'function') openScan();
-  });
+  const wireScan = (el) => {
+    if (!el) return;
+    el.addEventListener('click', () => {
+      const scan = $('btn-scan');
+      if (scan) scan.click();
+      else if (typeof launchScanner === 'function') launchScanner();
+    });
+  };
+  wireScan($('btn-scan-parent'));
+  wireScan($('btn-scan-hub'));
 } catch (e) { console.warn('simple mode', e); }
 const buzz = (pattern) => { if (!calm && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) { /* niente */ } } };
 function xpPop(text) {
@@ -2413,18 +2417,65 @@ $('btn-mission-skip').onclick = () => {
 $('mission-pick').addEventListener('click', (e) => { const b = e.target.closest('[data-mpick]'); if (!b) return; mission.cur = b.dataset.mpick; renderMission(); buzz(15); });
 $('dlg-mission').addEventListener('close', stopMissionTimer);
 
-/* ---------- zona genitori: si apre tenendo premuto 1,5 secondi ---------- */
+/* ---------- zona genitori: accesso con PIN ---------- */
 let holdTimer = null;
-function resetHold() { clearTimeout(holdTimer); holdTimer = null; $('btn-hold').classList.remove('holding'); }
-function lockParent() { $('parent-area').classList.add('hidden'); $('parent-gate').classList.remove('hidden'); resetHold(); }
-function unlockParent() { resetHold(); $('parent-area').classList.remove('hidden'); $('parent-gate').classList.add('hidden'); }
-$('btn-hold').addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
-  $('btn-hold').classList.add('holding'); clearTimeout(holdTimer); holdTimer = setTimeout(unlockParent, 1500);
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('btn-hold').addEventListener(ev, resetHold));
-$('btn-hold').addEventListener('contextmenu', (e) => e.preventDefault());
-$('btn-hold').addEventListener('click', (e) => { if (e.detail === 0) unlockParent(); }); // con la tastiera
+function resetHold() { clearTimeout(holdTimer); holdTimer = null; try { const bh = $('btn-hold'); if (bh) bh.classList.remove('holding'); } catch (e) {} }
+function lockParent() {
+  try {
+    const area = $('parent-area'), gate = $('parent-gate');
+    if (area) area.classList.add('hidden');
+    if (gate) gate.classList.remove('hidden');
+    const pin = $('parent-gate-pin'); if (pin) pin.value = '';
+  } catch (e) {}
+  resetHold();
+}
+function unlockParent() {
+  resetHold();
+  try {
+    const area = $('parent-area'), gate = $('parent-gate');
+    if (area) area.classList.remove('hidden');
+    if (gate) gate.classList.add('hidden');
+  } catch (e) {}
+}
+function getParentPin() {
+  try {
+    const key = (typeof ROOM_PIN_KEY !== 'undefined') ? ROOM_PIN_KEY : 'zaino_parent_pin_v1';
+    const p = store.get(key, null);
+    return (typeof p === 'string' && /^\d{4}$/.test(p)) ? p : null;
+  } catch (e) { return null; }
+}
+function tryUnlockParentWithPin() {
+  const input = $('parent-gate-pin');
+  const typed = ((input && input.value) || '').trim();
+  if (!/^\d{4}$/.test(typed)) { toast('Inserisci il PIN di 4 cifre.'); return; }
+  const key = (typeof ROOM_PIN_KEY !== 'undefined') ? ROOM_PIN_KEY : 'zaino_parent_pin_v1';
+  let saved = getParentPin();
+  if (!saved) {
+    if (typed === '0000') {
+      try { store.set(key, '0000', true); } catch (e) {}
+      unlockParent();
+      toast('Aperto. Imposta un PIN personale in «PIN genitore».');
+      return;
+    }
+    toast('Nessun PIN: usa 0000 la prima volta, poi cambialo.');
+    return;
+  }
+  if (typed === saved) {
+    unlockParent();
+    toast('Zona genitori sbloccata 🔓');
+  } else {
+    toast('PIN non corretto.');
+    if (input) { input.value = ''; input.focus(); }
+  }
+}
+try {
+  const btnPin = $('btn-parent-pin-enter');
+  if (btnPin) btnPin.addEventListener('click', tryUnlockParentWithPin);
+  const pinIn = $('parent-gate-pin');
+  if (pinIn) pinIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlockParentWithPin(); });
+  const bh = $('btn-hold');
+  if (bh) bh.addEventListener('click', () => toast('Usa il PIN genitore per entrare.'));
+} catch (e) { console.warn('parent pin ui', e); }
 
 /* ---------- rendering ---------- */
 const zhTheme = (k) => splitTheme ? (k.theme || DEFAULT_THEME) : (ZH_BOT_THEME[k.avatar] || k.theme || DEFAULT_THEME);
@@ -5456,15 +5507,17 @@ setTimeout(() => {
 }, 10000);
 /* ---------- schede (Zaino / Materie / Premi / Altro) ---------- */
 const TABS = ['zaino', 'materie', 'premi', 'camera', 'altro'];
-function showTab(name) {
+function showTab(name, force) {
   if (!TABS.includes(name)) name = 'zaino';
-  /* in modalità semplice le schede avanzate restano apribili dai genitori */
+  /* Barra principale: solo zaino/premi/altro. Materie/Camera si aprono da Altro (force). */
+  if (!force && !['zaino', 'premi', 'altro'].includes(name)) name = 'zaino';
   if (name !== 'altro') {
     try { lockParent(); } catch (e) {}
   }
   document.querySelectorAll('[data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== name));
+  const barTab = (name === 'materie' || name === 'camera') ? 'altro' : name;
   document.querySelectorAll('.tabbtn[data-tab]').forEach((b) => {
-    if (b.dataset.tab === name) b.setAttribute('aria-current', 'page');
+    if (b.dataset.tab === barTab) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   try { sessionStorage.setItem('zaino_tab', name); } catch (e) { /* niente */ }
@@ -5739,8 +5792,8 @@ $('dlg-guide').addEventListener('close', () => { if (guide.active) guideEnd('ski
 /* quando si chiude lo scanner o l'editor dei materiali aperti dalla guida, la lista dei libri si aggiorna */
 ['dlg-scan', 'dlg-mat'].forEach((id) => $(id).addEventListener('close', () => { if (guide.active && $('dlg-guide').open) guideRender(true); }));
 $('dlg-kid').addEventListener('close', () => { guideKidFlow = false; });
-$('btn-guide').addEventListener('click', () => openGuide({}));
-$('btn-guide-2').addEventListener('click', () => openGuide({}));
+try { const g1 = $('btn-guide'); if (g1) g1.addEventListener('click', () => openGuide({})); } catch (e) {}
+try { const g2 = $('btn-guide-2'); if (g2) g2.addEventListener('click', () => openGuide({})); } catch (e) {}
 
 function guideChanged() { render(); guideRender(true); }
 function guideAddSubject(name) {

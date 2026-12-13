@@ -1,8 +1,9 @@
-Zaino Hero v74 — Materie e Camera di nuovo in barra
+Zaino Hero v74 — Modalità completa di default + semplice opzionale
 
-- La «Modalità semplice» nascondeva Materie, Camera e Scansiona
-- Ora è disattivata di default e viene spenta automaticamente se era attiva
-- Materie e Camera tornano visibili nella barra inferiore
-- La modalità semplice resta opzionale in Altro → Zona genitori
+- Default: modalità completa (adulti) con tutte le schede
+- Opzione in Zona genitori: «Modalità semplice» per il bambino
+  → barra con solo Zaino, Premi, Altro
+  → Materie / Camera / Scansiona restano raggiungibili dai genitori in Altro
+- Rimosso il blocco che spegneva sempre la modalità semplice
 
-Dopo il deploy: chiudi l'app e riaprila. Se non vedi le tab: Altro → Pulisci cache.
+Dopo il deploy: chiudi l'app e riaprila.

@@ -1,0 +1,18 @@
+Zaino Hero v75 — Barra a 3 tab + hub in Altro + PIN genitori
+
+1. Barra inferiore
+   - Solo: Zaino · Premi · Altro
+
+2. Altro = hub accessibile a tutti
+   - Card Materie, Scansiona, Camera (stile home)
+   - Pulsante «← Altro» nelle schede Materie e Camera
+
+3. Guida
+   - Tolta da Altro
+   - In alto: pulsante «🧭 Guida» al posto del solo ❓
+
+4. Zona genitori
+   - Accesso con PIN a 4 cifre (non più «tieni premuto»)
+   - Prima volta: 0000, poi impostalo in «PIN genitore»
+
+Dopo il deploy: chiudi l'app e riaprila. Se serve: Pulisci cache.

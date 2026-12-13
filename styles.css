@@ -1813,3 +1813,40 @@ body.simple-mode .tabbtn.tab-scan{display:none!important}
 body.simple-mode #simple-parent-links{display:flex}
 #simple-parent-links{display:none;margin:6px 0 10px}
 body:not(.simple-mode) #simple-parent-links{display:none}
+
+/* Barra 3 tab: Zaino · Premi · Altro */
+.tabbar.tabbar-3{grid-template-columns:repeat(3,1fr)}
+.tabbar.tabbar-3 .tabbtn{padding:10px 6px;font-size:.78rem}
+.tabbar.tabbar-3 .tabbtn .ti{font-size:1.55rem}
+
+/* Hub card in Altro (stile home) */
+.hub-section-title{
+  margin:4px 4px 10px;font-size:.95rem;font-weight:800;color:var(--mut);
+  letter-spacing:.02em;
+}
+.hub-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;
+}
+.hub-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  text-align:left;padding:16px 14px;border-radius:18px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:0 4px 16px #0003;cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease;
+  color:inherit;font:inherit;
+}
+.hub-card:active{transform:scale(.97)}
+.hub-ico{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;background:color-mix(in srgb,var(--ind) 18%,transparent);
+}
+.hub-title{font-weight:800;font-size:1rem}
+.hub-sub{font-size:.78rem;color:var(--mut);line-height:1.25}
+.hub-card[data-goto-tab="materie"] .hub-ico{background:#2563eb22}
+.hub-card#btn-scan-hub .hub-ico{background:#7c3aed22}
+.hub-card[data-goto-tab="camera"] .hub-ico{background:#05966922}
+
+#parent-gate-pin{
+  font-size:1.4rem;letter-spacing:.35em;text-align:center;
+}
