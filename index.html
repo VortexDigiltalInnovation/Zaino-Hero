@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=74">
 </head>
 <body>
 
@@ -267,8 +267,8 @@
         </select></label>
       <label class="field"><span class="small muted">Volume della musica</span><input type="range" id="music-vol" min="0" max="100" step="5" value="60" aria-label="Volume della musica"></label>
       <p class="muted small">Come nei videogiochi: allegra nel menu, più ritmata durante la missione, una fanfara quando lo zaino è pronto. Dopo le 19:30 diventa più lenta e più piano, adatta alla sera. Si ferma subito con 🔇 in alto, mentre l'app parla e durante lo scanner.</p>
-      <label class="row gap small auto-add"><input type="checkbox" id="simple-mode" checked> <span>👶 Modalità semplice: solo Zaino, Premi e Altro (consigliata)</span></label>
-      <p class="muted small">Materie, Scansiona e Camera restano qui per i genitori.</p>
+      <label class="row gap small auto-add"><input type="checkbox" id="simple-mode"> <span>👶 Modalità semplice: nasconde Materie, Camera e Scansiona dalla barra</span></label>
+      <p class="muted small">Se la attivi, Materie e Camera spariscono dalla barra (restano apribili da qui).</p>
       <div class="row gap wrapflex" id="simple-parent-links">
         <button class="btn btn-soft btn-sm" type="button" data-goto-tab="materie">📚 Materie</button>
         <button class="btn btn-soft btn-sm" type="button" data-goto-tab="camera">🧹 Camera</button>
@@ -803,9 +803,9 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '73';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '74';</script>
 <script src="version.js"></script>
-<script src="app.js?v=73"></script>
+<script src="app.js?v=74"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

@@ -577,15 +577,19 @@ function setCalm(v) {
 }
 try { const cm = $('calm-mode'); if (cm) cm.onchange = () => setCalm(cm.checked); } catch (e) {}
 
-/* Modalità semplice: solo Zaino / Premi / Altro nella barra */
+/* Modalità semplice (opzionale): se attiva nasconde Materie / Camera / Scansiona */
 let simpleMode = store.get('zaino_simple', null);
-if (simpleMode === null) simpleMode = true; /* default consigliata per bambini */
+if (simpleMode === null) simpleMode = false; /* Materie e Camera visibili di default */
+/* Ripristino: se era attiva, la spegniamo così tornano Materie e Camera */
+if (simpleMode === true) {
+  try { store.set('zaino_simple', false, true); } catch (e) {}
+  simpleMode = false;
+}
 function setSimpleMode(v) {
   simpleMode = !!v;
   store.set('zaino_simple', simpleMode, true);
   document.body.classList.toggle('simple-mode', simpleMode);
   const sm = $('simple-mode'); if (sm) sm.checked = simpleMode;
-  /* se eravamo su una scheda nascosta, torna allo zaino */
   try {
     const cur = document.querySelector('.tabbtn[aria-current="page"]');
     const tab = cur && cur.dataset.tab;

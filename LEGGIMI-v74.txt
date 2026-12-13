@@ -1,0 +1,8 @@
+Zaino Hero v74 — Materie e Camera di nuovo in barra
+
+- La «Modalità semplice» nascondeva Materie, Camera e Scansiona
+- Ora è disattivata di default e viene spenta automaticamente se era attiva
+- Materie e Camera tornano visibili nella barra inferiore
+- La modalità semplice resta opzionale in Altro → Zona genitori
+
+Dopo il deploy: chiudi l'app e riaprila. Se non vedi le tab: Altro → Pulisci cache.
