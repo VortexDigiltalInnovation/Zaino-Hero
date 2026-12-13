@@ -1,0 +1,23 @@
+Zaino Hero v68 — Fix congratulazioni zaino + ticket ruota
+
+Problemi segnalati:
+- Non partivano le congratulazioni (confetti / jingle / voce) a zaino completo
+- Ticket della ruota a volte non assegnato / non mostrato
+- Elementi DOM mancanti potevano interrompere la ruota o la celebrazione
+
+Correzioni:
+1. Celebrazione zaino completo resa null-safe e best-effort
+   - confetti, jingle, speak, badge e renderGame isolati in try/catch
+   - confetti non crasha se manca il canvas #confetti
+
+2. Ticket dalla ruota più affidabile
+   - Riconosce ticket anche se type/id non è perfetto (id che inizia con «ticket», type === 'ticket')
+   - Toast immediato «🎟️ +1 ticket…» quando si vince un ticket
+   - showWheelCoupon aggiorna il saldo in modo robusto
+
+3. Dialogo ruota e spin protetti
+   - openWheel e btn-spin non si bloccano se manca un elemento DOM
+   - Dopo lo spin: coupon, confetti, voce e render protetti
+
+Dopo il deploy: chiudi completamente l’app (task switcher), riaprila.
+Se serve: Altro → Pulisci cache, oppure cancella dati sito e riapri.

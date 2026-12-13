@@ -14,9 +14,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=67">
+<link rel="stylesheet" href="styles.css?v=69">
 </head>
 <body>
+
+<!-- Intro splash con effetti wow + saluto orario -->
+<div id="splash" class="splash" aria-live="polite" aria-hidden="true">
+  <div class="splash-bg" aria-hidden="true"></div>
+  <div class="splash-particles" id="splash-particles" aria-hidden="true"></div>
+  <div class="splash-card">
+    <div class="splash-logo-wrap">
+      <img class="splash-logo" data-img="logo" alt="" width="88" height="88">
+      <span class="splash-sparkle s1" aria-hidden="true">✨</span>
+      <span class="splash-sparkle s2" aria-hidden="true">⭐</span>
+      <span class="splash-sparkle s3" aria-hidden="true">💫</span>
+    </div>
+    <p class="splash-greet" id="splash-greet">Ciao!</p>
+    <h1 class="splash-title" id="splash-title">Zaino Hero</h1>
+    <p class="splash-sub" id="splash-sub">Prepariamo lo zaino insieme</p>
+    <button type="button" class="btn btn-gold btn-xl splash-go" id="splash-go">Iniziamo! 🚀</button>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -723,9 +741,9 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '67';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '69';</script>
 <script src="version.js"></script>
-<script src="app.js?v=67"></script>
+<script src="app.js?v=69"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

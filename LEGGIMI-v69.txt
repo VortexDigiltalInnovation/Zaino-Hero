@@ -1,0 +1,22 @@
+Zaino Hero v69 — Intro wow + saluto orario + più effetti
+
+Novità
+1. Schermata intro all’avvio (una volta per sessione)
+   - Saluto in base all’ora: Buongiorno / Buon pomeriggio / Buonasera / Buonanotte
+   - Nome del bambino attivo
+   - Logo animato, particelle, scintille, card con vetro
+   - Voce che saluta (se audio attivo)
+   - Tocca «Iniziamo!» (o lo sfondo) per entrare con confetti
+
+2. Più effetti wow nell’app
+   - Confetti più ricchi (opzione big)
+   - Burst di stelline (✨⭐💫) a zaino completo e alla ruota
+   - Anello progresso: alone luminoso dal 80% e “scoppio” al 100%
+   - Titolo hero con effetto shimmer quando lo zaino è pronto
+   - Celebrazione zaino: confetti grandi + sparkle + vibrazione + saluto col nome
+
+3. Rispetto modalità calma / reduced-motion
+   - Splash e effetti disattivati se «Modalità calma» o prefers-reduced-motion
+
+Dopo il deploy: chiudi l’app dal task switcher e riaprila.
+Se non vedi l’intro: Altro → Pulisci cache, oppure in console sessionStorage.removeItem('zh_splash_shown').

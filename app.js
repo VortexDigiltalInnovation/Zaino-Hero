@@ -2344,8 +2344,12 @@ function renderProgress(celebrate) {
   const p = progress(state.day);
   const full = p.pct === 100 && p.total > 0;
   $('hero-pct').textContent = p.pct + '%'; $('hero-pct').classList.toggle('hidden', full); $('hero-trophy').classList.toggle('hidden', !full);
-  $('ring').style.setProperty('--p', p.pct);
-  $('ring').setAttribute('aria-valuenow', p.pct);
+  const ringEl = $('ring');
+  if (ringEl) {
+    ringEl.style.setProperty('--p', p.pct);
+    ringEl.setAttribute('aria-valuenow', p.pct);
+    ringEl.classList.toggle('near-full', !full && p.pct >= 80 && p.total > 0);
+  }
   $('hero-sub').textContent = p.total ? `${p.done} di ${p.total} cose nello zaino · ${state.day} (${whenLabel(state.day).toLowerCase()})` : 'Niente da preparare';
   $('hero-title').textContent = p.pct === 100 && p.total ? 'Zaino pronto al 100%! Super! 🎉' : p.pct > 50 ? 'Sei a buon punto! Continua così 💪' : 'Iniziamo a preparare! 🚀';
   const date = targetDate(state.day).iso;
@@ -2403,8 +2407,20 @@ function toggleItem(id, value) {
   if (after === 100 && before < 100) {
     recordCompletion(state.day);
     awardXp(`${date}:full`, 50, 'Zaino pronto!'); awardPack(`${date}:pack`, PACKS.full);
-    confetti(); buzz([80, 40, 80]); Music.jingle(); speak('Zaino pronto! Bravo!');
-    checkBadges(); renderGame();
+    try {
+      confetti({ big: true });
+      sparkleBurst(null, null, 20);
+      const ring = $('ring');
+      if (ring) { ring.classList.remove('near-full'); ring.classList.add('full-burst'); setTimeout(() => ring.classList.remove('full-burst'), 1000); }
+      const ht = $('hero-title');
+      if (ht) { ht.classList.add('hero-title-wow'); setTimeout(() => ht.classList.remove('hero-title-wow'), 4000); }
+      buzz([80, 40, 80, 40, 120]);
+      if (typeof Music !== 'undefined' && Music.jingle) Music.jingle();
+      const nm = (profile && profile.name) || '';
+      speak(nm ? `Zaino pronto, ${nm}! Bravo!` : 'Zaino pronto! Bravo!');
+    } catch (e) { console.warn('celebrazione zaino', e); }
+    try { checkBadges(); } catch (e) {}
+    try { renderGame(); } catch (e) {}
     /* Missione segreta anche a zaino completato dalla lista (non solo dalla modalità missione) */
     try {
       mission.secretShown = false;
@@ -2460,18 +2476,22 @@ function renderWheelLabels(offset = 0) {
     (() => { const t = wheelShort(prize), sp = t.indexOf(' '); return `<span class="wheel-label" style="--angle:${i * 36}deg;--counter:${-(i * 36 + off)}deg"><i>${esc(t.slice(0, sp))}</i><b>${esc(t.slice(sp + 1))}</b></span>`; })()).join('');
 }
 function showWheelCoupon(date, prize) {
-  $('coupon-prize').textContent = prize.title;
-  $('coupon-detail').textContent = prize.ticket
-    ? `Ticket aggiunto. Saldo attuale: ${rewards.tickets}. Mostra il coupon a un adulto.`
-    : prize.type === 'sticker'
-      ? `Hai vinto ${prize.packs} ${plural(prize.packs, 'bustina', 'bustine')} di figurine! Aprila nella scheda Premi 🎴`
-      : 'Mostra il coupon a un adulto per confermare il premio.';
-  $('coupon-date').textContent = `Giornata: ${wheelDateLabel(date)}`;
-  $('reward-coupon').classList.remove('hidden');
-  $('wheel-message').textContent = 'Il tuo premio è pronto!';
-  $('btn-spin').classList.add('hidden');
-  $('btn-close-wheel').classList.remove('hidden');
-  $('ticket-count').textContent = `Ticket accumulati: ${rewards.tickets}.`;
+  const isTicket = !!(prize && (prize.ticket || prize.type === 'ticket' || (prize.id && String(prize.id).indexOf('ticket') === 0)));
+  const cp = $('coupon-prize'); if (cp) cp.textContent = (prize && prize.title) || 'Premio';
+  const cd = $('coupon-detail');
+  if (cd) {
+    cd.textContent = isTicket
+      ? `Ticket aggiunto. Saldo attuale: ${rewards.tickets}. Mostra il coupon a un adulto.`
+      : (prize && prize.type === 'sticker')
+        ? `Hai vinto ${prize.packs || 1} ${plural(prize.packs || 1, 'bustina', 'bustine')} di figurine! Aprila nella scheda Premi 🎴`
+        : 'Mostra il coupon a un adulto per confermare il premio.';
+  }
+  const cdate = $('coupon-date'); if (cdate) cdate.textContent = `Giornata: ${wheelDateLabel(date)}`;
+  const rc = $('reward-coupon'); if (rc) rc.classList.remove('hidden');
+  const wm = $('wheel-message'); if (wm) wm.textContent = 'Il tuo premio è pronto!';
+  const bs = $('btn-spin'); if (bs) bs.classList.add('hidden');
+  const bc = $('btn-close-wheel'); if (bc) bc.classList.remove('hidden');
+  const tc = $('ticket-count'); if (tc) tc.textContent = `Ticket accumulati: ${rewards.tickets}.`;
 }
 let prizeDraftIds = 0;
 function prizeRowHtml(p) {
@@ -2536,29 +2556,33 @@ function openWheel() {
   const p = progress(state.day);
   if (!draw && (!p.total || p.pct !== 100)) return;
   activeWheelDate = date;
-  wheelSlices = layoutFor(date);
+  try { wheelSlices = layoutFor(date); } catch (e) { wheelSlices = buildWheelLayout(); }
   const wheel = $('prize-wheel');
-  wheel.style.transition = 'none';
-  wheel.style.transform = 'rotate(0deg)';
-  $('reward-coupon').classList.add('hidden');
-  $('btn-close-wheel').classList.add('hidden');
-  $('ticket-count').textContent = `Ticket accumulati: ${rewards.tickets}.`;
+  if (wheel) {
+    wheel.style.transition = 'none';
+    wheel.style.transform = 'rotate(0deg)';
+  }
+  const rc = $('reward-coupon'); if (rc) rc.classList.add('hidden');
+  const bc = $('btn-close-wheel'); if (bc) bc.classList.add('hidden');
+  const tc = $('ticket-count'); if (tc) tc.textContent = `Ticket accumulati: ${rewards.tickets}.`;
   if (draw) {
     const prize = prizeFromDraw(draw);
     const index = Math.max(0, wheelSlices.findIndex((item) => item.id === draw.prizeId));
     const rot = (360 - index * 36) % 360;
-    wheel.style.transform = `rotate(${rot}deg)`;
-    renderWheelLabels(rot);
+    if (wheel) wheel.style.transform = `rotate(${rot}deg)`;
+    try { renderWheelLabels(rot); } catch (e) {}
     showWheelCoupon(date, prize);
   } else {
-    renderWheelLabels(0);
-    $('btn-spin').disabled = false;
-    $('btn-spin').textContent = 'Fai girare la ruota';
-    $('btn-spin').classList.remove('hidden');
-    $('wheel-message').textContent = 'Un solo giro per questa giornata. Pronto?';
+    try { renderWheelLabels(0); } catch (e) {}
+    const bs = $('btn-spin');
+    if (bs) { bs.disabled = false; bs.textContent = 'Fai girare la ruota'; bs.classList.remove('hidden'); }
+    const wm = $('wheel-message'); if (wm) wm.textContent = 'Un solo giro per questa giornata. Pronto?';
   }
-  $('dlg-wheel').style.setProperty('--hub', 'url("' + IMG['avatar-' + activeKid().avatar] + '")');
-  openDialog($('dlg-wheel'));
+  const dlg = $('dlg-wheel');
+  if (dlg) {
+    try { dlg.style.setProperty('--hub', 'url("' + IMG['avatar-' + activeKid().avatar] + '")'); } catch (e) {}
+    openDialog(dlg);
+  }
 }
 $('btn-open-wheel').onclick = openWheel;
 $('btn-open-wheel-2').onclick = openWheel;
@@ -2571,19 +2595,24 @@ $('btn-spin').onclick = () => {
   if (date !== targetDate(state.day).iso || !p.total || p.pct !== 100) { toast('Completa lo zaino del giorno per sbloccare la ruota.'); return; }
   const index = Math.floor(Math.random() * wheelSlices.length);
   const prize = wheelSlices[index];
+  const isTicket = !!(prize.ticket || prize.type === 'ticket' || (prize.id && String(prize.id).indexOf('ticket') === 0));
   const next = {
     draws: Object.assign({}, rewards.draws, { [date]: { prizeId: prize.id, prizeTitle: prize.title, type: prize.type, packs: prize.packs || 0, awardedAt: new Date().toISOString() } }),
-    tickets: Math.min(1000000, rewards.tickets + (prize.ticket ? 1 : 0)),
+    tickets: Math.min(1000000, rewards.tickets + (isTicket ? 1 : 0)),
     layouts: rewards.layouts || {}
   };
   if (!store.set(KEYS.rewards, next)) return;
   rewards = next;
   if (prize.type === 'sticker' && prize.packs) grantPacks(prize.packs, true);
+  if (isTicket) {
+    try { toast('🎟️ +1 ticket per la ricompensa di fine mese!'); } catch (e) {}
+  }
   wheelBusy = true;
-  $('btn-spin').disabled = true;
-  $('btn-spin').textContent = 'La ruota gira…';
-  $('wheel-message').textContent = 'Vediamo cosa hai vinto…';
+  const btnSpin = $('btn-spin');
+  if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'La ruota gira…'; }
+  const wm = $('wheel-message'); if (wm) wm.textContent = 'Vediamo cosa hai vinto…';
   const wheel = $('prize-wheel');
+  if (!wheel) { wheelBusy = false; showWheelCoupon(date, prize); render(); return; }
   const finalRot = (360 - index * 36) % 360;
   const stopAt = 360 * 5 + finalRot;
   wheel.style.transition = 'none';
@@ -2595,12 +2624,13 @@ $('btn-spin').onclick = () => {
   const reducedMotion = calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   setTimeout(() => {
     wheelBusy = false;
-    renderWheelLabels(finalRot);
-    showWheelCoupon(date, prize);
-    render();
-    confetti();
-    checkBadges();
-    speak(`Hai vinto: ${prize.title}.`);
+    try { renderWheelLabels(finalRot); } catch (e) {}
+    try { showWheelCoupon(date, Object.assign({}, prize, { ticket: isTicket })); } catch (e) {}
+    try { render(); } catch (e) {}
+    try { confetti({ big: true }); } catch (e) {}
+    try { sparkleBurst(null, null, 16); } catch (e) {}
+    try { checkBadges(); } catch (e) {}
+    try { speak(`Hai vinto: ${prize.title}.`); } catch (e) {}
   }, reducedMotion ? 0 : 4300);
 };
 $('list').addEventListener('change', (e) => {
@@ -4707,22 +4737,148 @@ $('dlg-ai').addEventListener('close', stopAudio);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopAudio(); });
 addEventListener('pagehide', stopAudio);
 
-function confetti() {
-  if (calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = $('confetti'), ctx = cv.getContext('2d');
+function confetti(opts) {
+  if (calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const cv = $('confetti');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = (typeof XMAS !== 'undefined' && XMAS.on) ? ['#c41e3a', '#165b33', '#fbbf24', '#f8fafc', '#dc2626', '#22c55e', '#fde68a'] : ['#6366f1', '#a855f7', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'];
-  const ps = Array.from({ length: 120 }, () => ({
-    x: cv.width / 2, y: cv.height * 0.55, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
-    s: 5 + Math.random() * 6, c: cols[(Math.random() * cols.length) | 0], r: Math.random() * 6
+  const big = opts && opts.big;
+  const cols = (typeof XMAS !== 'undefined' && XMAS.on)
+    ? ['#c41e3a', '#165b33', '#fbbf24', '#f8fafc', '#dc2626', '#22c55e', '#fde68a', '#fff']
+    : ['#6366f1', '#a855f7', '#34d399', '#fbbf24', '#f472b6', '#38bdf8', '#fff', '#c4b5fd'];
+  const n = big ? 180 : 130;
+  const ps = Array.from({ length: n }, () => ({
+    x: cv.width / 2 + (Math.random() - 0.5) * (big ? 80 : 20),
+    y: cv.height * (big ? 0.45 : 0.55),
+    vx: (Math.random() - 0.5) * (big ? 18 : 14),
+    vy: -Math.random() * (big ? 18 : 14) - 4,
+    s: 4 + Math.random() * (big ? 9 : 6),
+    c: cols[(Math.random() * cols.length) | 0],
+    r: Math.random() * 6
   }));
   let f = 0;
+  const maxF = big ? 140 : 110;
   (function tick() {
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ps.forEach((p) => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += 0.2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); ctx.restore(); });
-    if (++f < 110) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach((p) => {
+      p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += 0.2;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); ctx.restore();
+    });
+    if (++f < maxF) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
   })();
 }
+
+/** Burst di stelline/emoji attorno a un punto (o al centro). */
+function sparkleBurst(x, y, count) {
+  if (calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const n = count || 14;
+  const box = document.createElement('div');
+  box.className = 'sparkle-burst';
+  box.setAttribute('aria-hidden', 'true');
+  const icons = ['✨', '⭐', '💫', '🌟', '✦', '◆'];
+  const cx = x != null ? x : innerWidth / 2;
+  const cy = y != null ? y : innerHeight * 0.4;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('i');
+    const ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+    const dist = 40 + Math.random() * 90;
+    el.textContent = icons[i % icons.length];
+    el.style.setProperty('--x', cx + 'px');
+    el.style.setProperty('--y', cy + 'px');
+    el.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+    el.style.setProperty('--rot', (Math.random() * 80 - 40) + 'deg');
+    el.style.setProperty('--sz', (0.8 + Math.random() * 0.9) + 'rem');
+    el.style.setProperty('--d', (Math.random() * 0.25) + 's');
+    box.appendChild(el);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => { try { box.remove(); } catch (e) {} }, 1200);
+}
+
+/* ---------- splash intro + saluto orario ---------- */
+function timeGreeting() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return { hi: 'Buongiorno', emoji: '🌅', tip: 'Che bella giornata per preparare lo zaino!' };
+  if (h >= 12 && h < 17) return { hi: 'Buon pomeriggio', emoji: '☀️', tip: 'Pronto a mettere tutto a posto?' };
+  if (h >= 17 && h < 22) return { hi: 'Buonasera', emoji: '🌆', tip: 'Ultimo check allo zaino prima di dormire?' };
+  return { hi: 'Buonanotte', emoji: '🌙', tip: 'Anche di notte si può essere eroi dello zaino!' };
+}
+
+function fillSplashParticles() {
+  const box = $('splash-particles');
+  if (!box) return;
+  const icons = ['✨', '⭐', '💫', '🎒', '📚', '🌟', '◆', '✦'];
+  box.innerHTML = Array.from({ length: 22 }, (_, i) => {
+    const x = ((i * 37) % 100);
+    const s = 0.5 + (i % 5) * 0.18;
+    const d = 5 + (i % 8);
+    const delay = (i * 0.35) % 6;
+    return `<span style="--x:${x}%;--s:${s};--d:${d}s;--delay:${delay}s">${icons[i % icons.length]}</span>`;
+  }).join('');
+}
+
+function showSplash() {
+  const el = $('splash');
+  if (!el || calm) return;
+  try {
+    const g = timeGreeting();
+    const name = (profile && profile.name) || (activeKid && activeKid().name) || 'eroe';
+    const greetEl = $('splash-greet');
+    const titleEl = $('splash-title');
+    const subEl = $('splash-sub');
+    if (greetEl) greetEl.textContent = `${g.emoji} ${g.hi}, ${name}!`;
+    if (titleEl) titleEl.textContent = 'Zaino Hero';
+    if (subEl) subEl.textContent = g.tip;
+    fillSplashParticles();
+    el.classList.remove('out');
+    el.classList.add('on');
+    el.setAttribute('aria-hidden', 'false');
+    try {
+      const logo = el.querySelector('.splash-logo');
+      if (logo && typeof IMG !== 'undefined' && IMG.logo) logo.src = IMG.logo;
+    } catch (e) {}
+    try { speak(`${g.hi}, ${name}! Pronto per Zaino Hero?`); } catch (e) {}
+    try { sparkleBurst(innerWidth / 2, innerHeight * 0.35, 16); } catch (e) {}
+  } catch (e) { console.warn('splash', e); hideSplash(); }
+}
+
+function hideSplash() {
+  const el = $('splash');
+  if (!el) return;
+  el.classList.add('out');
+  el.classList.remove('on');
+  el.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { try { el.classList.remove('out'); } catch (e) {} }, 500);
+  try { sessionStorage.setItem('zh_splash_shown', '1'); } catch (e) {}
+}
+
+function maybeShowSplash() {
+  try {
+    if (sessionStorage.getItem('zh_splash_shown') === '1') return;
+  } catch (e) {}
+  if (calm) return;
+  /* Piccolo delay così il render principale è già partito */
+  setTimeout(() => {
+    try { showSplash(); } catch (e) { hideSplash(); }
+  }, 280);
+}
+
+try {
+  const go = $('splash-go');
+  if (go) go.addEventListener('click', () => {
+    hideSplash();
+    try { confetti({ big: true }); } catch (e) {}
+    try { sparkleBurst(null, null, 18); } catch (e) {}
+    try { buzz([30, 40, 30]); } catch (e) {}
+  });
+  const splashEl = $('splash');
+  if (splashEl) splashEl.addEventListener('click', (e) => {
+    if (e.target === splashEl || e.target.classList.contains('splash-bg')) hideSplash();
+  });
+} catch (e) {}
 
 /* ---------- toast ---------- */
 let toastTimer = null;
@@ -5499,6 +5655,7 @@ function bootApp() {
     if (FRESH_INSTALL && !gs) openGuide({ first: true });
     else if (gs && gs.state === 'progress' && gs.first) openGuide({ first: true, step: gs.step });
   } catch (e) { console.warn(e); }
+  try { maybeShowSplash(); } catch (e) { console.warn('splash boot', e); }
 }
 bootApp();
 
