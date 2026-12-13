@@ -222,37 +222,50 @@ function cleanRewards(raw) {
 }
 
 /* Premio del mese: i ticket si riscattano quando si raggiunge l'obiettivo */
-const DEFAULT_MONTH_REWARD = { goal: 5, title: 'Premio speciale a scelta (con un adulto)' };
+const DEFAULT_MONTH_REWARD = { goal: 2, title: 'Premio speciale a scelta (con un adulto)' };
 function loadMonthReward() {
   const raw = store.get(GLOBAL_KEYS.monthReward, null);
-  if (!raw || typeof raw !== 'object') return Object.assign({}, DEFAULT_MONTH_REWARD);
-  const goal = Number.isSafeInteger(raw.goal) ? Math.max(1, Math.min(50, raw.goal)) : DEFAULT_MONTH_REWARD.goal;
+  if (!raw || typeof raw !== 'object') return Object.assign({}, DEFAULT_MONTH_REWARD, { customGoal: false });
+  let goal = Number.isSafeInteger(raw.goal) ? Math.max(1, Math.min(50, raw.goal)) : DEFAULT_MONTH_REWARD.goal;
+  /* Se non è mai stato personalizzato, abbassa 5/10 → 2 così i ticket già presi si possono usare */
+  if (!raw.customGoal && (goal === 5 || goal === 10)) goal = 2;
   const title = typeof raw.title === 'string' && raw.title.trim()
     ? raw.title.trim().slice(0, 80) : DEFAULT_MONTH_REWARD.title;
-  return { goal, title };
+  return { goal, title, customGoal: !!raw.customGoal };
 }
 let monthReward = loadMonthReward();
 function saveMonthReward() {
   store.set(GLOBAL_KEYS.monthReward, monthReward, true);
 }
+try { saveMonthReward(); } catch (e) {}
 function renderMonthReward() {
   const have = (rewards && rewards.tickets) || 0;
   const need = Math.max(1, monthReward.goal || DEFAULT_MONTH_REWARD.goal);
-  const pct = Math.min(100, Math.round((have / need) * 100));
+  const pct = Math.min(100, Math.round((have / Math.max(1, need)) * 100));
   const ready = have >= need;
   const haveEl = $('month-ticket-have'); if (haveEl) haveEl.textContent = String(have);
   const needEl = $('month-ticket-need'); if (needEl) needEl.textContent = String(need);
-  const fill = $('month-fill'); if (fill) fill.style.setProperty('--p', pct + '%');
+  const fill = $('month-fill');
+  if (fill) {
+    fill.style.setProperty('--p', pct + '%');
+    fill.style.width = pct + '%';
+  }
   const status = $('month-reward-status');
   if (status) {
-    status.textContent = ready
-      ? `Pronti! Tocca il pulsante e mostra il premio a un adulto.`
-      : `Premio: «${monthReward.title}». Ti mancano ${need - have} ticket (non dipende dalla ruota del giorno).`;
+    if (ready) {
+      status.textContent = `Pronto! Premio: «${monthReward.title}». Tocca e mostra a un adulto.`;
+    } else if (have > 0 && have >= need - 2) {
+      status.textContent = `Quasi fatto! Premio «${monthReward.title}» — ancora ${need - have} ticket.`;
+    } else if (have > 0) {
+      status.textContent = `Premio: «${monthReward.title}». Ne hai ${have}, ne servono ${need}.`;
+    } else {
+      status.textContent = `Raccogli ${need} ticket → «${monthReward.title}» (dalla ruota o dalla camera).`;
+    }
   }
   const btn = $('btn-redeem-tickets');
   if (btn) {
     btn.disabled = !ready;
-    btn.textContent = ready ? `🎟️ Usa ${need} ticket ora` : `🎟️ Ancora ${need - have} ticket`;
+    btn.textContent = ready ? `🎟️ Usa ${need} ticket ora` : (have > 0 ? `🎟️ Ancora ${need - have}` : `🎟️ Servono ${need} ticket`);
   }
   const tn = $('ticket-n'); if (tn) tn.textContent = String(have);
   const goalInp = $('set-ticket-goal'); if (goalInp && document.activeElement !== goalInp) goalInp.value = String(need);
@@ -539,8 +552,10 @@ function levelInfo(xp) {
   return { i, cur, next, pct: next ? Math.round((xp - cur.xp) / (next.xp - cur.xp) * 100) : 100, toNext: next ? next.xp - xp : 0 };
 }
 const saveGame = () => store.set(KEYS.game, game);
+/* Tema sempre legato al personaggio (selezione separata rimossa) */
+let splitTheme = false;
+try { store.set('zaino_split', false, true); } catch (e) {}
 /* Modalità calma: niente animazioni né vibrazioni (utile se gli effetti distraggono o stancano). */
-let splitTheme = store.get('zaino_split', false) === true;
 let calm = store.get('zaino_calm', null);
 if (calm === null) calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function ensureFixed() {
@@ -557,9 +572,46 @@ function ensureFixed() {
 }
 function setCalm(v) {
   calm = !!v; store.set('zaino_calm', calm, true);
-  document.documentElement.classList.toggle('calm', calm); $('calm-mode').checked = calm;
+  document.documentElement.classList.toggle('calm', calm);
+  const cm = $('calm-mode'); if (cm) cm.checked = calm;
 }
-$('calm-mode').onchange = () => setCalm($('calm-mode').checked);
+try { const cm = $('calm-mode'); if (cm) cm.onchange = () => setCalm(cm.checked); } catch (e) {}
+
+/* Modalità semplice: solo Zaino / Premi / Altro nella barra */
+let simpleMode = store.get('zaino_simple', null);
+if (simpleMode === null) simpleMode = true; /* default consigliata per bambini */
+function setSimpleMode(v) {
+  simpleMode = !!v;
+  store.set('zaino_simple', simpleMode, true);
+  document.body.classList.toggle('simple-mode', simpleMode);
+  const sm = $('simple-mode'); if (sm) sm.checked = simpleMode;
+  /* se eravamo su una scheda nascosta, torna allo zaino */
+  try {
+    const cur = document.querySelector('.tabbtn[aria-current="page"]');
+    const tab = cur && cur.dataset.tab;
+    if (simpleMode && tab && !['zaino', 'premi', 'altro'].includes(tab)) showTab('zaino');
+  } catch (e) {}
+}
+try {
+  const sm = $('simple-mode');
+  if (sm) {
+    sm.checked = !!simpleMode;
+    sm.onchange = () => setSimpleMode(sm.checked);
+  }
+  document.body.classList.toggle('simple-mode', !!simpleMode);
+  document.querySelectorAll('[data-goto-tab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const t = b.getAttribute('data-goto-tab');
+      if (t) showTab(t);
+    });
+  });
+  const bsp = $('btn-scan-parent');
+  if (bsp) bsp.addEventListener('click', () => {
+    const scan = $('btn-scan');
+    if (scan) scan.click();
+    else if (typeof openScan === 'function') openScan();
+  });
+} catch (e) { console.warn('simple mode', e); }
 const buzz = (pattern) => { if (!calm && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) { /* niente */ } } };
 function xpPop(text) {
   if (calm) { toast(text); return; }
@@ -2716,6 +2768,7 @@ try {
   if (goalInp) goalInp.addEventListener('change', () => {
     const n = parseInt(goalInp.value, 10);
     monthReward.goal = Number.isFinite(n) ? Math.max(1, Math.min(50, n)) : DEFAULT_MONTH_REWARD.goal;
+    monthReward.customGoal = true;
     goalInp.value = String(monthReward.goal);
     saveMonthReward();
     renderMonthReward();
@@ -5142,17 +5195,15 @@ $('set-name').value = profile.name; $('set-class').value = profile.cls;
   k.name = $('set-name').value.trim().slice(0, 30) || 'Studente'; k.cls = $('set-class').value.trim().slice(0, 10) || '-';
   saveKids(); render();
 }));
-$('set-split').checked = splitTheme;
-$('set-split').addEventListener('change', () => {
-  splitTheme = $('set-split').checked; store.set('zaino_split', splitTheme, true); applyTheme();
-  toast(splitTheme ? 'Ora scegli personaggio e tema separatamente ✅' : 'Il tema segue di nuovo il personaggio ✅');
-});
-$('set-reset-hero').addEventListener('click', () => {
-  const k = activeKid();
-  if (!window.confirm('Ripristinare il personaggio di ' + k.name + '? Tornano personaggio, sfondo e colori predefiniti.')) return;
-  k.avatar = k.gender === 'female' ? 'eroe-sognatrice' : 'eroe-mago'; k.theme = ZH_BOT_THEME[k.avatar];
-  saveKids(); render(); toast('Personaggio ripristinato ✅');
-});
+try {
+  const resetHero = $('set-reset-hero');
+  if (resetHero) resetHero.addEventListener('click', () => {
+    const k = activeKid();
+    if (!window.confirm('Ripristinare il personaggio di ' + k.name + '? Tornano personaggio, sfondo e colori predefiniti.')) return;
+    k.avatar = k.gender === 'female' ? 'eroe-sognatrice' : 'eroe-mago'; k.theme = ZH_BOT_THEME[k.avatar];
+    saveKids(); render(); toast('Personaggio ripristinato ✅');
+  });
+} catch (e) {}
 const snapshotStore = () => {
   const o = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('zaino_')) o[k] = localStorage.getItem(k); }
@@ -5403,16 +5454,21 @@ setTimeout(() => {
 const TABS = ['zaino', 'materie', 'premi', 'camera', 'altro'];
 function showTab(name) {
   if (!TABS.includes(name)) name = 'zaino';
-  if (name !== 'altro') lockParent();
+  /* in modalità semplice le schede avanzate restano apribili dai genitori */
+  if (name !== 'altro') {
+    try { lockParent(); } catch (e) {}
+  }
   document.querySelectorAll('[data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== name));
-  document.querySelectorAll('.tabbtn[data-tab]').forEach((b) => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.tabbtn[data-tab]').forEach((b) => {
+    if (b.dataset.tab === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   try { sessionStorage.setItem('zaino_tab', name); } catch (e) { /* niente */ }
   try { window.scrollTo(0, 0); } catch (e) {}
   try {
     if (name === 'camera' && typeof renderRoomSections === 'function') renderRoomSections();
     if (name === 'materie' && typeof renderSubjects === 'function') renderSubjects();
     if (name === 'premi' && typeof renderGame === 'function') renderGame();
-    if (name === 'zaino' && typeof render === 'function') { /* lista già gestita */ }
   } catch (e) { console.warn('showTab render', e); }
 }
 try {

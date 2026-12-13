@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=72">
+<link rel="stylesheet" href="styles.css?v=73">
 </head>
 <body>
 
@@ -196,12 +196,6 @@
       <p class="muted small center"><span class="tickets-n" id="ticket-n">0</span> ticket in totale</p>
     </section>
 
-    <section class="card stack level-card">
-      <div class="row between wrapflex"><div><span class="eyebrow">Livello</span><h3 id="lvl-name"></h3></div><div class="tickets"><span class="tickets-n" id="lvl-xp"></span><span class="small muted" id="lvl-streak"></span></div></div>
-      <div class="xpbar" aria-hidden="true"><i class="xp-fill"></i></div>
-      <p class="xp-text muted small"></p>
-    </section>
-
     <section class="card stack" id="acc-badges">
       <div class="row between wrapflex">
         <h3>🏅 Traguardi</h3>
@@ -246,9 +240,8 @@
       <button class="btn btn-primary" id="btn-save-pin" type="button">Salva PIN</button>
       <p class="muted small" id="pin-status"></p>
     </div></details>
-<details class="card acc"><summary><h3>🦸 Personaggio e tema</h3></summary><div class="stack acc-body">
-      <p class="muted small">Di solito sfondo e colori seguono da soli il personaggio scelto.</p>
-      <label class="row gap small auto-add"><input type="checkbox" id="set-split"> <span>Scegli personaggio e tema separatamente</span></label>
+<details class="card acc"><summary><h3>🦸 Personaggio</h3></summary><div class="stack acc-body">
+      <p class="muted small">Sfondo e colori seguono sempre il personaggio scelto.</p>
       <button class="btn btn-soft" id="set-reset-hero" type="button">↺ Ripristina il personaggio</button>
     </div></details>
     <details class="card acc"><summary><h3>🔊 Voce e suoni</h3></summary><div class="stack acc-body">
@@ -274,9 +267,16 @@
         </select></label>
       <label class="field"><span class="small muted">Volume della musica</span><input type="range" id="music-vol" min="0" max="100" step="5" value="60" aria-label="Volume della musica"></label>
       <p class="muted small">Come nei videogiochi: allegra nel menu, più ritmata durante la missione, una fanfara quando lo zaino è pronto. Dopo le 19:30 diventa più lenta e più piano, adatta alla sera. Si ferma subito con 🔇 in alto, mentre l'app parla e durante lo scanner.</p>
+      <label class="row gap small auto-add"><input type="checkbox" id="simple-mode" checked> <span>👶 Modalità semplice: solo Zaino, Premi e Altro (consigliata)</span></label>
+      <p class="muted small">Materie, Scansiona e Camera restano qui per i genitori.</p>
+      <div class="row gap wrapflex" id="simple-parent-links">
+        <button class="btn btn-soft btn-sm" type="button" data-goto-tab="materie">📚 Materie</button>
+        <button class="btn btn-soft btn-sm" type="button" data-goto-tab="camera">🧹 Camera</button>
+        <button class="btn btn-soft btn-sm" type="button" id="btn-scan-parent">📷 Scansiona libro</button>
+      </div>
       <label class="row gap small auto-add"><input type="checkbox" id="calm-mode"> <span>🌿 Modalità calma: meno animazioni, niente vibrazioni</span></label>
       <label class="field"><span class="small muted">Ticket per il premio del mese</span>
-        <input id="set-ticket-goal" type="number" min="1" max="50" step="1" value="5" inputmode="numeric" aria-label="Quanti ticket servono">
+        <input id="set-ticket-goal" type="number" min="1" max="50" step="1" value="2" inputmode="numeric" aria-label="Quanti ticket servono">
       </label>
       <label class="field"><span class="small muted">Nome del premio del mese (quando si usano i ticket)</span>
         <input id="set-ticket-prize" type="text" maxlength="80" placeholder="Es. Serata pizza / regalo a scelta" autocomplete="off">
@@ -803,9 +803,9 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '72';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '73';</script>
 <script src="version.js"></script>
-<script src="app.js?v=72"></script>
+<script src="app.js?v=73"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

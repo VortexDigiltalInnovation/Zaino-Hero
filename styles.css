@@ -1804,3 +1804,12 @@ html.xmas-edition body::after{
 @media (prefers-reduced-motion:reduce){
   .wow-card,.wow-emoji,.badge-fly{animation:none!important}
 }
+
+/* Modalità semplice: 3 tab */
+body.simple-mode .tabbar{grid-template-columns:repeat(3,1fr)}
+body.simple-mode .tabbtn[data-tab="materie"],
+body.simple-mode .tabbtn[data-tab="camera"],
+body.simple-mode .tabbtn.tab-scan{display:none!important}
+body.simple-mode #simple-parent-links{display:flex}
+#simple-parent-links{display:none;margin:6px 0 10px}
+body:not(.simple-mode) #simple-parent-links{display:none}

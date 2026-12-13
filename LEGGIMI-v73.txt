@@ -1,0 +1,16 @@
+Zaino Hero v73 — Ticket usabili, barra vuota via, tema unico
+
+1. Ticket
+   - Obiettivo di default 2 (prima 5/10): con 2 ticket puoi riscattare
+   - Migrazione automatica se non avevi personalizzato l'obiettivo
+   - Barra progresso ticket aggiornata in modo più affidabile
+
+2. Barra vuota sotto i ticket
+   - Era la card «Livello» duplicata in Premi (già c'è sullo Zaino)
+   - Rimossa dalla scheda Premi
+
+3. Personaggio e tema
+   - Rimossa l'opzione «Scegli personaggio e tema separatamente»
+   - Il tema segue sempre il personaggio
+
+Dopo il deploy: chiudi l'app e riaprila. Con 2 ticket dovresti vedere «Usa 2 ticket ora».
