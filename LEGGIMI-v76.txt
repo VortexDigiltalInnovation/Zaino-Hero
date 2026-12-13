@@ -1,0 +1,11 @@
+Zaino Hero v76 — Altro più chiaro
+
+1. Altro
+   - Strumenti (Materie, Scansiona, Camera) per tutti
+   - «Per te»: voce, musica, volume, modalità calma SENZA PIN
+   - Zona genitori con PIN: profilo, PIN, personaggio, premio ticket, backup…
+
+2. Ticket
+   - Pulsante oro e più evidente quando puoi usare i ticket
+
+Dopo il deploy: chiudi e riapri l'app.

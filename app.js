@@ -265,7 +265,9 @@ function renderMonthReward() {
   const btn = $('btn-redeem-tickets');
   if (btn) {
     btn.disabled = !ready;
-    btn.textContent = ready ? `🎟️ Usa ${need} ticket ora` : (have > 0 ? `🎟️ Ancora ${need - have}` : `🎟️ Servono ${need} ticket`);
+    btn.classList.toggle('btn-gold', !!ready);
+    btn.classList.toggle('btn-primary', !ready);
+    btn.textContent = ready ? `🎟️ Usa ${need} ticket ora!` : (have > 0 ? `🎟️ Ancora ${need - have}` : `🎟️ Servono ${need} ticket`);
   }
   const tn = $('ticket-n'); if (tn) tn.textContent = String(have);
   const goalInp = $('set-ticket-goal'); if (goalInp && document.activeElement !== goalInp) goalInp.value = String(need);
@@ -2417,15 +2419,23 @@ $('btn-mission-skip').onclick = () => {
 $('mission-pick').addEventListener('click', (e) => { const b = e.target.closest('[data-mpick]'); if (!b) return; mission.cur = b.dataset.mpick; renderMission(); buzz(15); });
 $('dlg-mission').addEventListener('close', stopMissionTimer);
 
-/* ---------- zona genitori: accesso con PIN ---------- */
+/* ---------- zona genitori: PIN sicuro (hash + salt + lockout) ---------- */
+const PIN_KEY_PLAIN = 'zaino_parent_pin_v1';
+const PIN_KEY_SECURE = 'zaino_parent_pin_v2';
+const PIN_ATTEMPTS_KEY = 'zaino_pin_lock_v1';
+const PIN_MAX_FAILS = 5;
+const PIN_LOCK_MS = 60 * 1000;
+
 let holdTimer = null;
 function resetHold() { clearTimeout(holdTimer); holdTimer = null; try { const bh = $('btn-hold'); if (bh) bh.classList.remove('holding'); } catch (e) {} }
+
 function lockParent() {
   try {
     const area = $('parent-area'), gate = $('parent-gate');
     if (area) area.classList.add('hidden');
     if (gate) gate.classList.remove('hidden');
-    const pin = $('parent-gate-pin'); if (pin) pin.value = '';
+    ['parent-gate-pin', 'parent-gate-pin2'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
+    updateParentGateUi();
   } catch (e) {}
   resetHold();
 }
@@ -2435,46 +2445,190 @@ function unlockParent() {
     const area = $('parent-area'), gate = $('parent-gate');
     if (area) area.classList.remove('hidden');
     if (gate) gate.classList.add('hidden');
+    ['parent-gate-pin', 'parent-gate-pin2'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
   } catch (e) {}
 }
-function getParentPin() {
-  try {
-    const key = (typeof ROOM_PIN_KEY !== 'undefined') ? ROOM_PIN_KEY : 'zaino_parent_pin_v1';
-    const p = store.get(key, null);
-    return (typeof p === 'string' && /^\d{4}$/.test(p)) ? p : null;
-  } catch (e) { return null; }
+
+function pinRandomSalt() {
+  const a = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for (let i = 0; i < 16; i++) a[i] = (Math.random() * 256) | 0;
+  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
 }
-function tryUnlockParentWithPin() {
-  const input = $('parent-gate-pin');
-  const typed = ((input && input.value) || '').trim();
-  if (!/^\d{4}$/.test(typed)) { toast('Inserisci il PIN di 4 cifre.'); return; }
-  const key = (typeof ROOM_PIN_KEY !== 'undefined') ? ROOM_PIN_KEY : 'zaino_parent_pin_v1';
-  let saved = getParentPin();
-  if (!saved) {
-    if (typed === '0000') {
-      try { store.set(key, '0000', true); } catch (e) {}
-      unlockParent();
-      toast('Aperto. Imposta un PIN personale in «PIN genitore».');
-      return;
+async function pinSha256Hex(text) {
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  /* Fallback non crittografico solo se SubtleCrypto manca (file:// vecchi browser) */
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  let s = (h >>> 0).toString(16).padStart(8, '0');
+  while (s.length < 64) s += s;
+  return s.slice(0, 64);
+}
+async function pinHash(pin, salt) {
+  return pinSha256Hex(`zh-pin|${salt}|${pin}`);
+}
+function pinTimingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+function pinIsValidFormat(p) {
+  return typeof p === 'string' && /^\d{4}$/.test(p);
+}
+function pinLoadSecureRecord() {
+  const rec = store.get(PIN_KEY_SECURE, null);
+  if (rec && typeof rec === 'object' && typeof rec.salt === 'string' && typeof rec.hash === 'string'
+    && rec.salt.length >= 16 && rec.hash.length === 64) return rec;
+  return null;
+}
+function pinHasStored() {
+  if (pinLoadSecureRecord()) return true;
+  const plain = store.get(PIN_KEY_PLAIN, null);
+  return typeof plain === 'string' && /^\d{4}$/.test(plain);
+}
+async function setParentPinSecure(pin) {
+  if (!pinIsValidFormat(pin)) throw new Error('PIN non valido');
+  const salt = pinRandomSalt();
+  const hash = await pinHash(pin, salt);
+  store.set(PIN_KEY_SECURE, { salt, hash, algo: 'sha256', setAt: new Date().toISOString() }, true);
+  try { localStorage.removeItem(PIN_KEY_PLAIN); } catch (e) {}
+  /* Compat: ROOM_PIN_KEY se già definito non tiene più il plain */
+  try { if (typeof ROOM_PIN_KEY !== 'undefined') localStorage.removeItem(ROOM_PIN_KEY); } catch (e) {}
+  pinClearAttempts();
+}
+async function verifyParentPin(pin) {
+  if (!pinIsValidFormat(pin)) return { ok: false, reason: 'format' };
+  const lock = pinGetLockState();
+  if (lock.locked) return { ok: false, reason: 'locked', waitMs: lock.waitMs };
+  let rec = pinLoadSecureRecord();
+  /* Migrazione da PIN in chiaro v1 */
+  if (!rec) {
+    const plain = store.get(PIN_KEY_PLAIN, null);
+    if (typeof plain === 'string' && /^\d{4}$/.test(plain)) {
+      if (pinTimingSafeEqual(pin, plain) || pin === plain) {
+        await setParentPinSecure(pin);
+        pinClearAttempts();
+        return { ok: true, migrated: true };
+      }
+      pinRegisterFail();
+      return { ok: false, reason: 'wrong', left: pinFailsLeft() };
     }
-    toast('Nessun PIN: usa 0000 la prima volta, poi cambialo.');
+    return { ok: false, reason: 'missing' };
+  }
+  const hash = await pinHash(pin, rec.salt);
+  if (pinTimingSafeEqual(hash, rec.hash)) {
+    pinClearAttempts();
+    return { ok: true };
+  }
+  pinRegisterFail();
+  return { ok: false, reason: 'wrong', left: pinFailsLeft() };
+}
+function pinGetLockState() {
+  try {
+    const raw = store.get(PIN_ATTEMPTS_KEY, null);
+    if (!raw || typeof raw !== 'object') return { locked: false, fails: 0, waitMs: 0 };
+    const fails = Number.isSafeInteger(raw.fails) ? raw.fails : 0;
+    const until = typeof raw.until === 'number' ? raw.until : 0;
+    const now = Date.now();
+    if (until > now) return { locked: true, fails, waitMs: until - now };
+    if (until && until <= now) {
+      store.set(PIN_ATTEMPTS_KEY, { fails: 0, until: 0 }, true);
+      return { locked: false, fails: 0, waitMs: 0 };
+    }
+    return { locked: false, fails, waitMs: 0 };
+  } catch (e) { return { locked: false, fails: 0, waitMs: 0 }; }
+}
+function pinRegisterFail() {
+  const st = pinGetLockState();
+  const fails = (st.fails || 0) + 1;
+  const until = fails >= PIN_MAX_FAILS ? Date.now() + PIN_LOCK_MS : 0;
+  store.set(PIN_ATTEMPTS_KEY, { fails: fails >= PIN_MAX_FAILS ? 0 : fails, until }, true);
+}
+function pinClearAttempts() {
+  try { store.set(PIN_ATTEMPTS_KEY, { fails: 0, until: 0 }, true); } catch (e) {}
+}
+function pinFailsLeft() {
+  const st = pinGetLockState();
+  if (st.locked) return 0;
+  return Math.max(0, PIN_MAX_FAILS - (st.fails || 0));
+}
+/** @deprecated non espone più il PIN in chiaro — solo per compat check presenza */
+function getParentPin() {
+  return pinHasStored() ? '****' : null;
+}
+function updateParentGateUi() {
+  const has = pinHasStored();
+  const setup = $('parent-gate-setup');
+  const hint = $('parent-gate-hint');
+  const lab = $('parent-gate-pin-label');
+  if (setup) setup.classList.toggle('hidden', has);
+  if (lab) lab.textContent = has ? 'PIN' : 'Nuovo PIN (4 cifre)';
+  if (hint) {
+    const lock = pinGetLockState();
+    if (lock.locked) {
+      hint.textContent = `Troppi tentativi. Riprova tra ${Math.ceil(lock.waitMs / 1000)} secondi.`;
+    } else if (!has) {
+      hint.textContent = 'Crea un PIN di 4 cifre (evita 0000, 1234, date di nascita).';
+    } else {
+      hint.textContent = 'Inserisci il PIN genitore. Dopo 5 errori: blocco 60 secondi.';
+    }
+  }
+  const btn = $('btn-parent-pin-enter');
+  if (btn) {
+    btn.disabled = pinGetLockState().locked;
+    btn.textContent = has ? '🔓 Entra' : '🔐 Crea PIN e entra';
+  }
+}
+async function tryUnlockParentWithPin() {
+  const lock = pinGetLockState();
+  if (lock.locked) {
+    toast(`Troppi tentativi. Attendi ${Math.ceil(lock.waitMs / 1000)} s.`);
+    updateParentGateUi();
     return;
   }
-  if (typed === saved) {
-    unlockParent();
-    toast('Zona genitori sbloccata 🔓');
-  } else {
-    toast('PIN non corretto.');
-    if (input) { input.value = ''; input.focus(); }
+  const has = pinHasStored();
+  const a = (($('parent-gate-pin') && $('parent-gate-pin').value) || '').trim();
+  if (!has) {
+    const b = (($('parent-gate-pin2') && $('parent-gate-pin2').value) || '').trim();
+    if (!pinIsValidFormat(a) || !pinIsValidFormat(b)) { toast('Il PIN deve essere di 4 cifre.'); return; }
+    if (a !== b) { toast('I due PIN non coincidono.'); return; }
+    if (a === '0000' || a === '1234' || a === '1111') {
+      if (!confirm('Questo PIN è molto debole. Vuoi usarlo lo stesso?')) return;
+    }
+    try {
+      await setParentPinSecure(a);
+      unlockParent();
+      toast('PIN creato. Zona genitori aperta 🔓');
+    } catch (e) { toast('Non riesco a salvare il PIN.'); }
+    return;
   }
+  if (!pinIsValidFormat(a)) { toast('Inserisci il PIN di 4 cifre.'); return; }
+  const res = await verifyParentPin(a);
+  if (res.ok) {
+    unlockParent();
+    toast(res.migrated ? 'PIN aggiornato in modo sicuro. Zona aperta 🔓' : 'Zona genitori sbloccata 🔓');
+  } else if (res.reason === 'locked') {
+    toast(`Troppi tentativi. Attendi ${Math.ceil((res.waitMs || 0) / 1000)} s.`);
+  } else {
+    toast(res.left != null ? `PIN non corretto. Tentativi rimasti: ${res.left}` : 'PIN non corretto.');
+    const input = $('parent-gate-pin'); if (input) { input.value = ''; input.focus(); }
+  }
+  updateParentGateUi();
 }
 try {
   const btnPin = $('btn-parent-pin-enter');
-  if (btnPin) btnPin.addEventListener('click', tryUnlockParentWithPin);
+  if (btnPin) btnPin.addEventListener('click', () => { tryUnlockParentWithPin(); });
   const pinIn = $('parent-gate-pin');
   if (pinIn) pinIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlockParentWithPin(); });
+  const pinIn2 = $('parent-gate-pin2');
+  if (pinIn2) pinIn2.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlockParentWithPin(); });
   const bh = $('btn-hold');
   if (bh) bh.addEventListener('click', () => toast('Usa il PIN genitore per entrare.'));
+  updateParentGateUi();
 } catch (e) { console.warn('parent pin ui', e); }
 
 /* ---------- rendering ---------- */
@@ -6311,18 +6465,15 @@ async function openRoomApprove(id) {
     <div class="room-photo-box"><span class="room-photo-label">📸 Prima</span><div class="room-photo-preview">${before ? `<img src="${before}" alt="Prima">` : '—'}</div></div>
     <div class="room-photo-box"><span class="room-photo-label">✨ Dopo</span><div class="room-photo-preview">${after ? `<img src="${after}" alt="Dopo">` : '—'}</div></div>`;
   $('room-pin-input').value = '';
-  const pinSet = !!store.get(ROOM_PIN_KEY, null);
+  const pinSet = pinHasStored();
   $('room-pin-hint').textContent = pinSet
-    ? 'Digita il PIN genitore impostato in Altro → Zona genitori.'
-    : 'Nessun PIN impostato: usa 0000 oppure impostalo in Altro → Zona genitori.';
+    ? 'Digita il PIN genitore (Altro → Zona genitori).'
+    : 'Nessun PIN: crealo prima in Altro → Zona genitori.';
   const dlg = $('dlg-room-approve');
   if (dlg && !dlg.open) dlg.showModal();
 }
 
-function getParentPin() {
-  const p = store.get(ROOM_PIN_KEY, null);
-  return (typeof p === 'string' && /^\d{4}$/.test(p)) ? p : '0000';
-}
+/* getParentPin deprecato: non restituisce più il plain-text. Usare verifyParentPin. */
 
 function awardRoomXp(amount, reason) {
   game.xp = Math.min(1000000, (game.xp || 0) + amount);
@@ -6364,10 +6515,14 @@ function checkRoomCombo() {
   }
 }
 
-function approveRoomSection() {
+async function approveRoomSection() {
   const pin = ($('room-pin-input').value || '').trim();
-  if (pin !== getParentPin()) {
-    toast('PIN non corretto');
+  const res = await verifyParentPin(pin);
+  if (!res.ok) {
+    if (res.reason === 'missing') toast('Imposta prima il PIN in Altro → Zona genitori.');
+    else if (res.reason === 'locked') toast(`Troppi tentativi. Attendi ${Math.ceil((res.waitMs || 0) / 1000)} s.`);
+    else toast(res.left != null ? `PIN non corretto. Tentativi rimasti: ${res.left}` : 'PIN non corretto');
+    const ri = $('room-pin-input'); if (ri) { ri.value = ''; ri.focus(); }
     return;
   }
   if (!roomDlgSecId) return;
@@ -6457,19 +6612,27 @@ if (btnApprove) btnApprove.addEventListener('click', approveRoomSection);
 const btnReject = $('btn-room-reject');
 if (btnReject) btnReject.addEventListener('click', rejectRoomSection);
 
-/* PIN save */
+/* PIN save (hash + salt, mai in chiaro) */
 const btnSavePin = $('btn-save-pin');
-if (btnSavePin) btnSavePin.addEventListener('click', () => {
+if (btnSavePin) btnSavePin.addEventListener('click', async () => {
   const a = ($('set-parent-pin').value || '').trim();
   const b = ($('set-parent-pin2').value || '').trim();
-  if (!/^\d{4}$/.test(a)) { toast('Il PIN deve essere di 4 cifre'); return; }
+  if (!pinIsValidFormat(a)) { toast('Il PIN deve essere di 4 cifre'); return; }
   if (a !== b) { toast('I due PIN non coincidono'); return; }
-  store.set(ROOM_PIN_KEY, a, true);
-  $('set-parent-pin').value = '';
-  $('set-parent-pin2').value = '';
-  const st = $('pin-status');
-  if (st) st.textContent = 'PIN salvato ✅';
-  toast('PIN genitore salvato');
+  if (a === '0000' || a === '1234' || a === '1111') {
+    if (!confirm('Questo PIN è molto debole. Vuoi usarlo lo stesso?')) return;
+  }
+  try {
+    await setParentPinSecure(a);
+    $('set-parent-pin').value = '';
+    $('set-parent-pin2').value = '';
+    const st = $('pin-status');
+    if (st) st.textContent = 'PIN salvato in modo sicuro ✅ (non è leggibile nei dati dell’app)';
+    toast('PIN genitore salvato in modo sicuro');
+    updateParentGateUi();
+  } catch (e) {
+    toast('Non riesco a salvare il PIN.');
+  }
 });
 
 /* initial + tab click fallback for room sections */
