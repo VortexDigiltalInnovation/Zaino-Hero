@@ -1,0 +1,12 @@
+Zaino Hero v77 — Navigazione giorni ripensata
+
+Prima: striscia Lun–Ven con gli altri giorni DISABILITATI (inutili).
+
+Ora:
+- Un giorno alla volta, con frecce ◀ ▶
+- Titolo chiaro: «Lunedì · Domani · 9/9»
+- «Torna al giorno di scuola» se stai guardando un altro giorno
+- Vista Settimana: tocchi un giorno e si apre la sua lista
+- Tutti i giorni Lun–Ven si possono aprire e spuntare
+
+Barra: Lista | Settimana | ⋯

@@ -2639,22 +2639,48 @@ function applyTheme() {
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute('content', THEME_COLOR[t] || THEME_COLOR[DEFAULT_THEME]);
 }
+function setSchoolDay(day) {
+  if (!DAYS.includes(day)) return;
+  state.day = day;
+  state.edit = false;
+  if (state.view === 'week') setView('day');
+  render();
+}
+function shiftSchoolDay(delta) {
+  const i = DAYS.indexOf(state.day);
+  if (i < 0) { setSchoolDay(defaultDay()); return; }
+  const next = DAYS[(i + delta + DAYS.length) % DAYS.length];
+  setSchoolDay(next);
+}
 function render() {
-  if (state.day !== defaultDay()) state.day = defaultDay();
+  /* Non forzare più il solo giorno “di scuola”: si possono vedere Lun–Ven */
+  if (!DAYS.includes(state.day)) state.day = defaultDay();
   try { applyTheme(); } catch (e) { console.warn(e); }
   try { recordCompletion(state.day); } catch (e) { console.warn(e); }
   const pl = $('profile-line'); if (pl) pl.textContent = `${profile.name} — Classe ${profile.cls}`;
   const he = $('hero-eyebrow'); if (he) he.textContent = `Carica dello zaino · ${profile.name}`;
   try { renderKids(); } catch (e) { console.warn(e); }
   const dl = $('day-label'); if (dl) dl.textContent = state.day;
-  const dw = $('day-when'); if (dw) dw.textContent = 'Prossimo giorno di scuola · ' + whenLabel(state.day);
+  const dw = $('day-when');
+  if (dw) {
+    const pr = progress(state.day);
+    const when = whenLabel(state.day);
+    const badge = !pr.total ? 'nessuna scuola' : pr.pct === 100 ? '✓ pronto' : `${pr.done}/${pr.total}`;
+    dw.textContent = `${when} · ${badge}`;
+  }
   const be = $('btn-edit'); if (be) be.textContent = state.edit ? '✅ Fatto' : '✏️ Modifica orario';
+  const bt = $('btn-today');
+  if (bt) {
+    const isDefault = state.day === defaultDay();
+    bt.classList.toggle('hidden', isDefault);
+    bt.textContent = isDefault ? '' : `→ ${defaultDay()} (giorno di scuola)`;
+  }
 
   const todayDow = new Date().getDay();
   const daysEl = $('days');
   if (daysEl) daysEl.innerHTML = DAYS.map((d, i) => {
     const pr = progress(d), badge = !pr.total ? '' : pr.pct === 100 ? '✓ pronto' : `${pr.done}/${pr.total}`;
-    return `<button class="day${todayDow === i + 1 ? ' today' : ''}${pr.total && pr.pct === 100 ? ' done' : ''}" data-day="${d}" ${d !== defaultDay() ? 'disabled aria-disabled="true"' : ''} aria-pressed="${d === state.day}"><span>${d}</span><small>${badge}</small></button>`;
+    return `<button class="day${todayDow === i + 1 ? ' today' : ''}${pr.total && pr.pct === 100 ? ' done' : ''}" data-day="${d}" aria-pressed="${d === state.day}"><span>${d}</span><small>${badge}</small></button>`;
   }).join('');
 
   try { renderStrip(); } catch (e) { console.warn(e); }
@@ -3069,9 +3095,13 @@ $('list').addEventListener('click', (e) => {
   if (e.target.closest('#btn-add-hour')) { schedule[state.day].push(''); saveSchedule(); render(); const ins = $('list').querySelectorAll('input[data-hour]'); ins[ins.length - 1]?.focus(); }
 });
 $('days').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-day]'); if (!b || b.dataset.day !== defaultDay()) return;
-  state.day = defaultDay(); render();
+  const b = e.target.closest('[data-day]'); if (!b) return;
+  setSchoolDay(b.dataset.day);
 });
+try {
+  const dp = $('day-prev'); if (dp) dp.onclick = () => shiftSchoolDay(-1);
+  const dn = $('day-next'); if (dn) dn.onclick = () => shiftSchoolDay(1);
+} catch (e) {}
 $('btn-edit').onclick = () => { state.edit = !state.edit; render(); };
 
 /* ---------- orario della settimana ---------- */
@@ -3113,17 +3143,19 @@ function setView(v) {
   state.view = v === 'week' ? 'week' : 'day';
   if (state.view === 'week') state.edit = false;
   store.set('zaino_view', state.view, true);
-  $('day-view').classList.toggle('hidden', state.view === 'week');
-  $('week').classList.toggle('hidden', state.view !== 'week');
-  $('view-day').setAttribute('aria-selected', String(state.view === 'day'));
-  $('view-week').setAttribute('aria-selected', String(state.view === 'week'));
+  const isWeek = state.view === 'week';
+  const dv = $('day-view'); if (dv) dv.classList.toggle('hidden', isWeek);
+  const wk = $('week'); if (wk) wk.classList.toggle('hidden', !isWeek);
+  const dn = $('day-nav'); if (dn) dn.classList.toggle('hidden', isWeek);
+  const vd = $('view-day'); if (vd) vd.setAttribute('aria-selected', String(!isWeek));
+  const vw = $('view-week'); if (vw) vw.setAttribute('aria-selected', String(isWeek));
   render();
 }
 $('view-day').onclick = () => setView('day');
 $('view-week').onclick = () => setView('week');
 $('week').addEventListener('click', (e) => {
   const d = e.target.closest('[data-wday]');
-  if (d && d.dataset.wday === defaultDay()) { state.day = defaultDay(); setView('day'); return; }
+  if (d && d.dataset.wday) { setSchoolDay(d.dataset.wday); return; }
   const sj = e.target.closest('[data-wsubj]');
   if (sj && subjects[sj.dataset.wsubj]) openMaterials(sj.dataset.wsubj);
 });
@@ -5634,7 +5666,12 @@ function syncDay(announce) {
   const d = defaultDay();
   if (d !== lastDefault) {
     lastDefault = d;
-    if (!state.edit && state.day !== d) { state.day = d; render(); if (announce) toast(`Preparo lo zaino per ${d} (${whenLabel(d).toLowerCase()}) 🎒`); }
+    /* Solo quando cambia il giorno di scuola “ufficiale” (es. dopo le 15) */
+    if (!state.edit && state.day !== d) {
+      state.day = d;
+      render();
+      if (announce) toast(`Preparo lo zaino per ${d} (${whenLabel(d).toLowerCase()}) 🎒`);
+    }
   }
   renderToday();
 }
@@ -5642,11 +5679,18 @@ const MONTHS_IT = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
 const WEEKDAYS_IT = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 function renderToday() {
   const n = new Date(), d = defaultDay(n);
-  $('today-text').textContent = `Oggi è ${WEEKDAYS_IT[n.getDay()]} ${n.getDate()} ${MONTHS_IT[n.getMonth()]}, ore ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')} · zaino per ${d}`;
-  $('btn-today').classList.toggle('hidden', state.day === d);
-  $('btn-today').textContent = `📍 Vai a ${d}`;
+  const tt = $('today-text');
+  if (tt) tt.textContent = `Oggi ${WEEKDAYS_IT[n.getDay()]} ${n.getDate()} ${MONTHS_IT[n.getMonth()]} · scuola: ${d}`;
+  const bt = $('btn-today');
+  if (bt) {
+    bt.classList.toggle('hidden', state.day === d);
+    if (state.day !== d) bt.textContent = `→ ${d} (giorno di scuola)`;
+  }
 }
-$('btn-today').onclick = () => { state.day = defaultDay(); state.edit = false; render(); };
+try {
+  const bt = $('btn-today');
+  if (bt) bt.onclick = () => setSchoolDay(defaultDay());
+} catch (e) {}
 setInterval(() => syncDay(true), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncDay(true); render(); } });
 addEventListener('focus', () => syncDay(true));

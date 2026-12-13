@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=76">
+<link rel="stylesheet" href="styles.css?v=77">
 </head>
 <body>
 
@@ -91,47 +91,50 @@
       </details>
     </section>
 
-    <p class="today-line"><span id="today-text"></span> <button class="link strong hidden" id="btn-today" type="button"></button></p>
-
-    <div class="viewbar">
-      <div class="seg" role="tablist" aria-label="Vista dell'orario">
-      <button class="seg-btn" id="view-day" role="tab" aria-selected="true" type="button">📅 Giorno</button>
-      <button class="seg-btn" id="view-week" role="tab" aria-selected="false" type="button">🗓️ Settimana</button>
+    <!-- Navigazione giorno: un giorno alla volta, freccia prev/next -->
+    <div class="day-nav card" id="day-nav">
+      <button type="button" class="btn btn-icon day-nav-arrow" id="day-prev" aria-label="Giorno precedente">◀</button>
+      <div class="day-nav-center">
+        <strong id="day-label" class="day-nav-title">Lunedì</strong>
+        <span id="day-when" class="tag">domani</span>
+        <button type="button" class="link strong hidden" id="btn-today">Torna al giorno di scuola</button>
+      </div>
+      <button type="button" class="btn btn-icon day-nav-arrow" id="day-next" aria-label="Giorno successivo">▶</button>
     </div>
+
+    <div class="viewbar day-viewbar">
+      <button class="seg-btn" id="view-day" role="tab" aria-selected="true" type="button">📋 Lista</button>
+      <button class="seg-btn" id="view-week" role="tab" aria-selected="false" type="button">🗓️ Settimana</button>
       <details class="more-menu" id="more-menu">
-        <summary aria-label="Altre azioni">⋯ Azioni</summary>
+        <summary aria-label="Altre azioni">⋯</summary>
         <div class="more-pop">
-          <button class="link" id="btn-reset" type="button">↺ Ricomincia (azzera le spunte)</button>
+          <button class="link" id="btn-reset" type="button">↺ Azzera spunte</button>
           <button class="link strong" id="btn-share-missing" type="button">📤 Condividi lista</button>
           <button class="link strong" id="btn-edit" type="button">✏️ Modifica orario</button>
         </div>
       </details>
     </div>
 
+    <p class="today-line muted small"><span id="today-text"></span></p>
+
     <section id="week" class="card week stack hidden" aria-label="Orario della settimana">
       <div class="row between wrapflex">
-        <div><h3>🗓️ Orario della settimana</h3><span id="week-total" class="muted small"></span></div>
+        <div><h3>🗓️ Settimana</h3><span id="week-total" class="muted small"></span></div>
         <div class="row gap wrapflex">
-          <button class="link strong" id="btn-week-share" type="button">📤 Condividi</button>
-          <button class="link strong" id="btn-week-edit" type="button">✏️ Modifica</button>
+          <button class="link strong" id="btn-week-share" type="button">📤</button>
+          <button class="link strong" id="btn-week-edit" type="button">✏️</button>
         </div>
       </div>
       <div id="week-grid"></div>
       <div id="week-legend" class="week-legend" aria-label="Ore per materia"></div>
-      <p class="muted small">Tocca un giorno per aprirlo e preparare lo zaino, una materia per vederne i libri.</p>
+      <p class="muted small">Tocca un giorno per aprire lo zaino di quel giorno.</p>
     </section>
 
     <div id="day-view" class="stack">
-    <nav class="days" id="days" aria-label="Giorno della settimana"></nav>
-
-    <div class="row between small controls">
-      <div class="day-chip"><span class="muted">Giorno: </span><strong id="day-label" class="accent"></strong> <span id="day-when" class="tag"></span></div>
-      
-    </div>
-
-    <div id="strip" class="strip" aria-label="Orario del giorno"></div>
-
-    <section id="list" class="stack" aria-label="Cosa mettere nello zaino"></section>
+      <!-- days strip nascosta: sostituita da day-nav -->
+      <nav class="days hidden" id="days" aria-hidden="true"></nav>
+      <div id="strip" class="strip" aria-label="Orario del giorno"></div>
+      <section id="list" class="stack" aria-label="Cosa mettere nello zaino"></section>
     </div>
   </div>
 
@@ -845,9 +848,9 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '76';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '77';</script>
 <script src="version.js"></script>
-<script src="app.js?v=76"></script>
+<script src="app.js?v=77"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

@@ -1850,3 +1850,21 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 #parent-gate-pin{
   font-size:1.4rem;letter-spacing:.35em;text-align:center;
 }
+
+/* Navigazione giorno (prev / label / next) */
+.day-nav{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;
+}
+.day-nav-arrow{
+  flex:0 0 auto;width:44px;height:44px;border-radius:14px;
+  font-size:1.1rem;font-weight:800;
+}
+.day-nav-center{
+  flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.day-nav-title{font-size:1.25rem;font-weight:900;line-height:1.2}
+.day-nav-center .tag{font-size:.8rem}
+.day-viewbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.day-viewbar .seg-btn{flex:1}
+.day-viewbar .more-menu{flex:0 0 auto}
+.today-line{margin:0 0 8px;font-size:.78rem;text-align:center}
