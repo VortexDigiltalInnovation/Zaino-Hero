@@ -1,0 +1,15 @@
+Zaino Hero v72 — Premi in 3 blocchi + feedback wow
+
+1. Scheda Premi riorganizzata
+   ① Oggi → solo ruota / coupon del giorno
+   ② Bustine → apri + album
+   ③ Ticket → premio del mese (separato)
+   Livello, traguardi e progressi sotto, senza mischiare i messaggi
+
+2. Feedback grosso e immediato
+   - Overlay full-screen 2–3 s a zaino completo (nome + «puoi girare la ruota»)
+   - Overlay quando usi i ticket e quando vinci alla ruota
+   - Medaglia che «vola» al centro quando sblocchi un traguardo
+   - Coupon ruota e ticket con testo grande «Da mostrare a un adulto»
+
+Dopo il deploy: chiudi l’app e riaprila. Se serve: Altro → Pulisci cache.

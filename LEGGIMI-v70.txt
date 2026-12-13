@@ -1,0 +1,14 @@
+Zaino Hero v70 — Usa i ticket + meno confusione
+
+1. Ticket finalmente utilizzabili
+   - Nella scheda Premi: box «Premio del mese» con barra 2/10 (o il numero che scegli)
+   - Pulsante «Usa i ticket» attivo quando hai abbastanza ticket
+   - Conferma → confetti + coupon da mostrare all’adulto + ticket scalati
+   - Zona genitori: imposti quanti ticket servono (3–50) e il nome del premio
+     (es. «Serata pizza», «Regalo a scelta»)
+
+2. Chiarezza per i bambini
+   - «Gestione premi adulti» rinominato «Premi della ruota (adulti)»
+   - Testo semplice: quanti ticket hai, quanti ne servono, cosa sblocchi
+
+Dopo il deploy: chiudi l’app e riaprila. Se serve: Altro → Pulisci cache.

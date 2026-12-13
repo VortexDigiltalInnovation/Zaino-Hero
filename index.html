@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=69">
+<link rel="stylesheet" href="styles.css?v=72">
 </head>
 <body>
 
@@ -143,45 +143,78 @@
     </section>
   </div>
 
-  <!-- ===== Scheda: Premi ===== -->
+  <!-- ===== Scheda: Premi ===== tre blocchi chiari -->
   <div data-panel="premi" class="panel hidden">
-    <header class="panel-head"><h2>🏅 Premi e progressi</h2></header>
-    <section class="card stack level-card">
-      <div class="row between wrapflex"><div><span class="eyebrow">Il tuo livello</span><h3 id="lvl-name"></h3></div><div class="tickets"><span class="tickets-n" id="lvl-xp"></span><span class="small muted" id="lvl-streak"></span></div></div>
-      <div class="xpbar" aria-hidden="true"><i class="xp-fill"></i></div>
-      <p class="xp-text muted small"></p>
-      <details class="mini-details"><summary>❓ Come si guadagnano i punti?</summary><p class="muted small">Ogni cosa nello zaino vale ⭐10, lo zaino pronto ⭐50 + 🎴🎴, un libro nuovo ⭐30. Ci sono 150 livelli in 15 gradi, da 🐣 Recluta a ✨ Divinità dello Studio (oltre 👑 Leggenda): ogni 2 livelli c'è una bustina. I punti non si perdono mai!</p></details>
+    <header class="panel-head"><h2>🏅 Premi</h2><p class="muted small">Tre cose separate: oggi · bustine · ticket</p></header>
+
+    <!-- 1. OGGI: ruota / coupon -->
+    <section class="card prize-block stack" id="block-oggi">
+      <div class="prize-block-h">
+        <span class="prize-block-n" aria-hidden="true">1</span>
+        <div>
+          <h3>Oggi</h3>
+          <p id="reward-status-2" class="muted small">Completa lo zaino per girare la ruota.</p>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-xl" id="btn-open-wheel-2" type="button">🎡 Gira la ruota</button>
+      <button class="btn btn-soft btn-sm" id="btn-manage-prizes" type="button">🎁 Premi della ruota (adulti)</button>
     </section>
-    <section class="card stack album-card" id="album-card">
-      <div class="row between wrapflex"><h3>🎴 Il mio album di figurine</h3><span id="album-count" class="muted small"></span></div>
+
+    <!-- 2. BUSTINE: apri / album -->
+    <section class="card prize-block stack album-card" id="album-card">
+      <div class="prize-block-h">
+        <span class="prize-block-n" aria-hidden="true">2</span>
+        <div class="row between wrapflex grow">
+          <div>
+            <h3>Bustine</h3>
+            <p class="muted small"><span id="album-count"></span></p>
+          </div>
+        </div>
+      </div>
       <div class="xpbar" aria-hidden="true"><i id="album-fill"></i></div>
       <div class="album-actions">
-        <button class="btn btn-gold" id="btn-open-pack" type="button"><span>🎁 Apri bustina (<span id="pack-n">0</span>)</span></button>
-        <button class="btn btn-album" id="btn-open-album" type="button">📖 Apri l'album<span class="nb hidden" id="album-pend-badge"></span></button>
+        <button class="btn btn-gold btn-xl" id="btn-open-pack" type="button"><span>🎁 Apri bustina (<span id="pack-n">0</span>)</span></button>
+        <button class="btn btn-album" id="btn-open-album" type="button">📖 Album<span class="nb hidden" id="album-pend-badge"></span></button>
       </div>
       <div id="album-mini" class="album-theme-mini" aria-label="Pagine dell'album"></div>
-      <details class="mini-details"><summary>❓ Come funzionano le bustine?</summary><p class="muted small">Ogni bustina ha 3 figurine, anche rare, epiche e leggendarie: aprila e poi attaccale nell'album, ognuna al suo posto. Le doppie ti regalano ⭐5 ciascuna. Le bustine arrivano a metà zaino (1), con lo zaino pronto (2), ogni 2 livelli (1), con ogni traguardo (1) e con la ruota. Per non esagerare, ne puoi ricevere al massimo 3 al giorno: le altre ti aspettano e arrivano nei giorni dopo.</p></details>
     </section>
-    <details class="card acc" id="acc-badges">
-      <summary><h3>🏅 I miei traguardi</h3><span id="badge-count" class="muted small"></span></summary>
-      <div class="stack acc-body">
-        <div id="badge-grid" class="badge-grid"></div>
-        <button class="link strong" id="btn-badges-all" type="button">Mostra tutti i traguardi</button>
+
+    <!-- 3. TICKET: premio del mese -->
+    <section class="card prize-block stack" id="month-reward-box">
+      <div class="prize-block-h">
+        <span class="prize-block-n" aria-hidden="true">3</span>
+        <div class="grow">
+          <h3>Ticket</h3>
+          <p id="month-reward-status" class="muted small">Indipendenti dalla ruota di oggi.</p>
+        </div>
+        <div class="tickets month-progress" aria-label="Progresso ticket">
+          <span id="month-ticket-have">0</span><span class="small muted">/</span><span id="month-ticket-need">5</span>
+        </div>
       </div>
-    </details>
-    <section class="card prize-card stack">
+      <div class="xpbar month-bar" aria-hidden="true"><i id="month-fill"></i></div>
+      <button class="btn btn-primary btn-xl" id="btn-redeem-tickets" type="button" disabled>🎟️ Usa i ticket</button>
+      <p class="muted small center"><span class="tickets-n" id="ticket-n">0</span> ticket in totale</p>
+    </section>
+
+    <section class="card stack level-card">
+      <div class="row between wrapflex"><div><span class="eyebrow">Livello</span><h3 id="lvl-name"></h3></div><div class="tickets"><span class="tickets-n" id="lvl-xp"></span><span class="small muted" id="lvl-streak"></span></div></div>
+      <div class="xpbar" aria-hidden="true"><i class="xp-fill"></i></div>
+      <p class="xp-text muted small"></p>
+    </section>
+
+    <section class="card stack" id="acc-badges">
       <div class="row between wrapflex">
-        <div><span class="eyebrow">Ruota dei premi</span><p id="reward-status-2" class="muted small"></p></div>
-        <div class="tickets"><span class="tickets-n" id="ticket-n">0</span><span class="small muted">ticket</span></div>
+        <h3>🏅 Traguardi</h3>
+        <span id="badge-count" class="muted small"></span>
       </div>
-      <button class="btn btn-gold" id="btn-open-wheel-2" type="button">🎡 Gira la ruota</button>
-      <button class="btn btn-soft" id="btn-manage-prizes" type="button">🎁 Gestione premi adulti</button>
+      <div id="badge-grid" class="badge-grid"></div>
+      <button class="link strong" id="btn-badges-all" type="button">Mostra tutti i traguardi</button>
     </section>
+
     <details class="card acc" id="acc-history">
-      <summary><h3 id="history-title">📅 I tuoi progressi</h3><span id="stats-summary" class="muted small" aria-live="polite"></span></summary>
+      <summary><h3 id="history-title">📅 Progressi</h3><span id="stats-summary" class="muted small" aria-live="polite"></span></summary>
       <div class="stack acc-body">
       <div id="history-list" class="history-list"></div>
-      <p class="muted small">La serie considera i giorni scolastici e salta sabato e domenica. La cronologia è salvata su questo dispositivo.</p>
     </div>
     </details>
   </div>
@@ -242,6 +275,13 @@
       <label class="field"><span class="small muted">Volume della musica</span><input type="range" id="music-vol" min="0" max="100" step="5" value="60" aria-label="Volume della musica"></label>
       <p class="muted small">Come nei videogiochi: allegra nel menu, più ritmata durante la missione, una fanfara quando lo zaino è pronto. Dopo le 19:30 diventa più lenta e più piano, adatta alla sera. Si ferma subito con 🔇 in alto, mentre l'app parla e durante lo scanner.</p>
       <label class="row gap small auto-add"><input type="checkbox" id="calm-mode"> <span>🌿 Modalità calma: meno animazioni, niente vibrazioni</span></label>
+      <label class="field"><span class="small muted">Ticket per il premio del mese</span>
+        <input id="set-ticket-goal" type="number" min="1" max="50" step="1" value="5" inputmode="numeric" aria-label="Quanti ticket servono">
+      </label>
+      <label class="field"><span class="small muted">Nome del premio del mese (quando si usano i ticket)</span>
+        <input id="set-ticket-prize" type="text" maxlength="80" placeholder="Es. Serata pizza / regalo a scelta" autocomplete="off">
+      </label>
+      <p class="muted small">Il bambino raccoglie ticket dalla ruota e dalle missioni camera. Quando arriva al numero impostato può toccare «Usa i ticket» e mostrare il coupon a un adulto.</p>
       <label class="field"><span class="small muted">Tema Natale</span>
         <select id="set-xmas-mode" aria-label="Tema Natale">
           <option value="auto">Automatico (1 dic – 6 gen)</option>
@@ -400,13 +440,35 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <!-- Ruota dei premi -->
+<dialog id="dlg-month-reward" aria-labelledby="month-reward-title">
+  <div class="dlg-in stack center coupon-big">
+    <div class="row between" style="width:100%"><h3 id="month-reward-title">🎟️ Premio ticket</h3><button class="btn btn-icon" data-close aria-label="Chiudi">✕</button></div>
+    <p class="coupon-adult-label">Da mostrare a un adulto</p>
+    <div class="coupon-big-prize" id="month-reward-detail"></div>
+    <p class="muted small center">I ticket vengono scalati solo dopo la conferma.</p>
+    <div class="row gap wrapflex">
+      <button class="btn btn-primary btn-xl" id="btn-confirm-redeem" type="button">✅ Conferma e usa i ticket</button>
+      <button class="btn btn-soft" data-close type="button">Annulla</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Overlay celebrazione full-screen -->
+<div id="wow-overlay" class="wow-overlay" aria-live="assertive" aria-hidden="true">
+  <div class="wow-card">
+    <div class="wow-emoji" id="wow-emoji">🎉</div>
+    <p class="wow-title" id="wow-title"></p>
+    <p class="wow-sub" id="wow-sub"></p>
+  </div>
+</div>
+
 <dialog id="dlg-wheel" aria-labelledby="wheel-title">
   <div class="dlg-in stack wheel-dialog">
     <div class="row between">
       <h3 id="wheel-title">🎡 Ruota dello zaino</h3>
       <button class="btn btn-icon" data-close aria-label="Chiudi">✕</button>
     </div>
-    <p class="muted small">Probabilità: 60% premio simbolico, 30% privilegio, 10% premio fisico. Ogni data di scuola dà un solo giro. Concordate prima i premi con un adulto: la checklist non verifica da sola cosa c’è davvero nello zaino.</p>
+    <p class="muted small">Un solo giro per giornata di scuola. Mostra il coupon a un adulto.</p>
     <div class="wheel-frame" aria-label="Ruota dei premi">
       <span class="wheel-pointer" aria-hidden="true">▼</span>
       <div id="prize-wheel" class="prize-wheel" aria-hidden="true">
@@ -415,10 +477,10 @@
       </div>
     </div>
     <p id="wheel-message" class="small center" role="status" aria-live="polite">Pronto? Premi per girare la ruota!</p>
-    <section id="reward-coupon" class="reward-coupon hidden" aria-live="polite">
-      <span class="eyebrow">Coupon Zaino Hero</span>
-      <strong id="coupon-prize"></strong>
-      <span id="coupon-detail" class="muted small"></span>
+    <section id="reward-coupon" class="reward-coupon coupon-big hidden" aria-live="polite">
+      <p class="coupon-adult-label">Da mostrare a un adulto</p>
+      <strong id="coupon-prize" class="coupon-big-prize"></strong>
+      <span id="coupon-detail" class="muted"></span>
       <span id="coupon-date" class="code"></span>
     </section>
     <button class="btn btn-primary" id="btn-spin" type="button">Fai girare la ruota</button>
@@ -741,9 +803,9 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '69';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '72';</script>
 <script src="version.js"></script>
-<script src="app.js?v=69"></script>
+<script src="app.js?v=72"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

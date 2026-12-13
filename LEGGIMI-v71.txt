@@ -1,0 +1,22 @@
+Zaino Hero v71 — Meno confusione, ticket usabili, tabbar a scomparsa
+
+1. Rimosso
+   - «Come si guadagnano i punti?»
+   - «Come funzionano le bustine?»
+   - Testo lungo ridondante sui progressi
+
+2. Traguardi (medaglie) sistemati
+   - Sezione sempre aperta (non più accordion chiuso)
+   - renderGame null-safe: non si interrompe più prima di disegnare le medaglie
+
+3. Ticket indipendenti dalla ruota del giorno
+   - Box «Usa i ticket» in alto nella scheda Premi
+   - Non dipende dal premio giornaliero della ruota
+   - Default 5 ticket (in Zona genitori puoi mettere 1–50)
+   - Messaggio chiaro se non bastano
+
+4. Barra inferiore a scomparsa
+   - Scorrendo in giù si nasconde, in su (o in cima) riappare
+
+Dopo il deploy: chiudi l’app e riaprila. Se i ticket non bastano:
+Altro → tieni premuto Zona genitori → «Ticket per il premio del mese» = 2

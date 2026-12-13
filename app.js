@@ -15,7 +15,7 @@ const APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION) ? Stri
 
 const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
 const SCHOOL_END_HOUR = 15; // dopo quest'ora si prepara lo zaino per il giorno di scuola successivo
-const GLOBAL_KEYS = { mute: 'zaino_mute', catalog: 'zaino_prize_catalog_v1', kids: 'zaino_kids_v1', profile: 'zaino_profile' };
+const GLOBAL_KEYS = { mute: 'zaino_mute', catalog: 'zaino_prize_catalog_v1', kids: 'zaino_kids_v1', profile: 'zaino_profile', monthReward: 'zaino_month_reward_v1' };
 /* Dati di ogni figlio: il primo figlio (k1) mantiene le chiavi storiche, così i dati esistenti restano al loro posto. */
 const KID_BASE = { schedule: 'zaino_schedule', subjects: 'zaino_subjects_multi', checks: 'zaino_checks_v2', rewards: 'zaino_rewards_v1', history: 'zaino_history_v1', game: 'zaino_game_v1' };
 const LEGACY_KID = 'k1';
@@ -219,6 +219,77 @@ function cleanRewards(raw) {
   }
   const count = raw && Number.isSafeInteger(raw.tickets) ? Math.max(0, Math.min(1000000, raw.tickets)) : 0;
   return { draws, tickets: count, layouts };
+}
+
+/* Premio del mese: i ticket si riscattano quando si raggiunge l'obiettivo */
+const DEFAULT_MONTH_REWARD = { goal: 5, title: 'Premio speciale a scelta (con un adulto)' };
+function loadMonthReward() {
+  const raw = store.get(GLOBAL_KEYS.monthReward, null);
+  if (!raw || typeof raw !== 'object') return Object.assign({}, DEFAULT_MONTH_REWARD);
+  const goal = Number.isSafeInteger(raw.goal) ? Math.max(1, Math.min(50, raw.goal)) : DEFAULT_MONTH_REWARD.goal;
+  const title = typeof raw.title === 'string' && raw.title.trim()
+    ? raw.title.trim().slice(0, 80) : DEFAULT_MONTH_REWARD.title;
+  return { goal, title };
+}
+let monthReward = loadMonthReward();
+function saveMonthReward() {
+  store.set(GLOBAL_KEYS.monthReward, monthReward, true);
+}
+function renderMonthReward() {
+  const have = (rewards && rewards.tickets) || 0;
+  const need = Math.max(1, monthReward.goal || DEFAULT_MONTH_REWARD.goal);
+  const pct = Math.min(100, Math.round((have / need) * 100));
+  const ready = have >= need;
+  const haveEl = $('month-ticket-have'); if (haveEl) haveEl.textContent = String(have);
+  const needEl = $('month-ticket-need'); if (needEl) needEl.textContent = String(need);
+  const fill = $('month-fill'); if (fill) fill.style.setProperty('--p', pct + '%');
+  const status = $('month-reward-status');
+  if (status) {
+    status.textContent = ready
+      ? `Pronti! Tocca il pulsante e mostra il premio a un adulto.`
+      : `Premio: «${monthReward.title}». Ti mancano ${need - have} ticket (non dipende dalla ruota del giorno).`;
+  }
+  const btn = $('btn-redeem-tickets');
+  if (btn) {
+    btn.disabled = !ready;
+    btn.textContent = ready ? `🎟️ Usa ${need} ticket ora` : `🎟️ Ancora ${need - have} ticket`;
+  }
+  const tn = $('ticket-n'); if (tn) tn.textContent = String(have);
+  const goalInp = $('set-ticket-goal'); if (goalInp && document.activeElement !== goalInp) goalInp.value = String(need);
+  const titleInp = $('set-ticket-prize'); if (titleInp && document.activeElement !== titleInp) titleInp.value = monthReward.title;
+}
+function openRedeemDialog() {
+  const have = (rewards && rewards.tickets) || 0;
+  const need = Math.max(1, monthReward.goal || DEFAULT_MONTH_REWARD.goal);
+  if (have < need) {
+    toast(`Hai ${have} ticket, ne servono ${need}. Continua a giocare oppure abbassa l'obiettivo in Zona genitori.`);
+    return;
+  }
+  const detail = $('month-reward-detail');
+  if (detail) {
+    detail.innerHTML = `${esc(monthReward.title)}<br><span class="muted small" style="font-size:.9rem;font-weight:600">Costo: ${need} ticket · Ne hai ${have}</span>`;
+  }
+  openDialog($('dlg-month-reward'));
+}
+function confirmRedeemTickets() {
+  const have = (rewards && rewards.tickets) || 0;
+  const need = Math.max(1, monthReward.goal || DEFAULT_MONTH_REWARD.goal);
+  if (have < need) { toast('Ticket insufficienti.'); return; }
+  const next = Object.assign({}, rewards, { tickets: have - need });
+  if (!store.set(KEYS.rewards, next)) return;
+  rewards = next;
+  try { $('dlg-month-reward').close(); } catch (e) {}
+  renderMonthReward();
+  try { render(); } catch (e) {}
+  try {
+    showWow('🎟️', monthReward.title, `−${need} ticket · Mostra a un adulto!`, 3000);
+    confetti({ big: true });
+    sparkleBurst(null, null, 20);
+    buzz([60, 40, 60, 40, 100]);
+    if (typeof Music !== 'undefined' && Music.jingle) Music.jingle();
+    speak(`Premio: ${monthReward.title}. Bravo!`);
+  } catch (e) {}
+  toast(`🎟️ −${need} ticket · ${monthReward.title}`);
 }
 function cleanGame(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -1333,8 +1404,47 @@ function earnBadge(id, silent) {
   const want = badgePacks(b), got = earnPacks(want, null, true);
   if (!silent) {
     const extra = !want ? '' : got ? ` +${got} ${plural(got, 'bustina', 'bustine')} 🎴` : ' Bustina in arrivo domani 🎴';
-    toast(`🏅 Nuovo traguardo: ${b.emoji} ${b.name}!${extra}`); confetti(); buzz([60, 40, 60]); sfx('badge');
+    try { flyBadge(b.emoji, b.name); } catch (e) {}
+    try { confetti({ big: true }); } catch (e) {}
+    try { sparkleBurst(null, null, 14); } catch (e) {}
+    toast(`🏅 ${b.emoji} ${b.name}!${extra}`);
+    buzz([60, 40, 60]); sfx('badge');
+    try { speak(`Nuovo traguardo: ${b.name}!`); } catch (e) {}
   }
+}
+
+/** Medaglia che vola al centro dello schermo */
+function flyBadge(emoji, name) {
+  if (calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const el = document.createElement('div');
+  el.className = 'badge-fly';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="bf-em">${emoji || '🏅'}</span><span class="bf-name">${esc(name || 'Traguardo')}</span>`;
+  document.body.appendChild(el);
+  setTimeout(() => { try { el.remove(); } catch (e) {} }, 2300);
+}
+
+/** Celebrazione full-screen 2–3 secondi */
+let wowTimer = null;
+function showWow(emoji, title, sub, ms) {
+  const ov = $('wow-overlay');
+  if (!ov) return;
+  if (calm) { toast(title); return; }
+  clearTimeout(wowTimer);
+  const em = $('wow-emoji'); if (em) em.textContent = emoji || '🎉';
+  const ti = $('wow-title'); if (ti) ti.textContent = title || '';
+  const su = $('wow-sub'); if (su) su.textContent = sub || '';
+  ov.classList.remove('out');
+  ov.classList.add('on');
+  ov.setAttribute('aria-hidden', 'false');
+  const dur = ms || 2600;
+  wowTimer = setTimeout(() => {
+    ov.classList.add('out');
+    ov.classList.remove('on');
+    ov.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { try { ov.classList.remove('out'); } catch (e) {} }, 400);
+  }, dur);
+  try { ov.onclick = () => { clearTimeout(wowTimer); ov.classList.add('out'); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); }; } catch (e) {}
 }
 let checkingBadges = false;
 function checkBadges(silent) {
@@ -1402,7 +1512,7 @@ $('btn-pack-done').onclick = () => { $('dlg-pack').close(); openAlbum(); };
 $('btn-open-pack').onclick = openPack;
 let albumTheme = 'an', showAllBadges = false;
 $('album-themes').addEventListener('click', (e) => { const b = e.target.closest('[data-theme]'); if (!b) return; gotoAlbumPage(b.dataset.theme); });
-$('btn-badges-all').onclick = () => { showAllBadges = !showAllBadges; renderGame(); };
+try { const bba = $('btn-badges-all'); if (bba) bba.onclick = () => { showAllBadges = !showAllBadges; renderGame(); }; } catch (e) {}
 $('hero-chips').addEventListener('click', (e) => { if (e.target.closest('#chip-packs')) { switchToPrizes(); } else if (e.target.closest('#chip-album')) openAlbum(); });
 function switchToPrizes() { showTab('premi'); if (game.packs > 0) toast('Tocca «Apri una bustina» 🎴'); }
 /* ---------- album: le figurine trovate si attaccano a mano, ognuna al suo posto ---------- */
@@ -2062,47 +2172,58 @@ function renderWeekDots() {
 }
 function renderGame() {
   try { renderWeekDots(); } catch (e) { console.warn(e); }
-  const L = levelInfo(game.xp || 0), st = streakInfo();
-  const chips = $('hero-chips');
-  if (chips) chips.innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n}</span><span class="gchip">⭐ ${game.xp || 0} XP</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
-    + ((game.packs || 0) > 0 ? `<button type="button" class="gchip gold" id="chip-packs" aria-label="${game.packs} bustine da aprire">🎴 ${game.packs}</button>` : '')
-    + ((game.pending && game.pending.length) ? `<button type="button" class="gchip gold" id="chip-album" aria-label="${game.pending.length} figurine da attaccare">📖 ${game.pending.length}</button>` : '');
-  document.querySelectorAll('.xp-fill').forEach((el) => { if (el.id !== 'room-combo-fill' && el.id !== 'album-fill') el.style.width = L.pct + '%'; });
-  const nxt = !L.next ? `Livello ${LEVEL_MAX} raggiunto: sei una leggenda! 👑`
-    : L.next.tier !== L.cur.tier ? `Ancora ${L.toNext} XP per il livello ${L.next.n} e diventare ${L.next.emoji} ${L.next.tier}`
-      : `Ancora ${L.toNext} XP per il livello ${L.next.n} di ${LEVEL_MAX}`;
-  document.querySelectorAll('.xp-text').forEach((el) => { el.textContent = nxt; });
-  const mascot = $('mascot-line'); if (mascot) mascot.textContent = mascotMessage();
-  const ln = $('lvl-name'); if (ln) ln.textContent = `${L.cur.emoji} ${L.cur.tier} · livello ${L.cur.n}`;
-  const lx = $('lvl-xp'); if (lx) lx.textContent = `${game.xp || 0} XP`;
-  const ls = $('lvl-streak'); if (ls) ls.textContent = `🔥 Serie ${st.cur} · record ${st.best}`;
-  // album
-  const uq = uniqueStickers();
-  $('album-count').textContent = `${uq} di ${STICKERS.length}`;
-  $('album-fill').style.width = Math.round(uq / STICKERS.length * 100) + '%';
-  $('pack-n').textContent = String(game.packs);
-  $('btn-open-pack').disabled = game.packs < 1;
-  const pend = game.pending.length;
-  $('album-pend-badge').textContent = String(pend); $('album-pend-badge').classList.toggle('hidden', !pend);
-  $('btn-open-album').setAttribute('aria-label', pend ? `Apri l'album: ${pend} figurine da attaccare` : 'Apri l\'album');
-  $('album-mini').innerHTML = STICKER_THEMES.map((t) => { const n = stuckCount(t.id), full = n >= t.items.length;
-    return `<button type="button" class="atm${full ? ' full' : ''}" data-page="${t.id}" aria-label="${esc(t.name)}: ${n} di ${t.items.length}"><span aria-hidden="true">${t.emoji}</span><small>${n}/${t.items.length}</small></button>`; }).join('');
-  if ($('dlg-album').open) renderAlbum();
-  // traguardi: quelli ottenuti + il prossimo di ogni categoria
-  const got = BADGES.filter((b) => game.badges[b.id]).length;
-  $('badge-count').textContent = `${got} di ${BADGES.length}`;
-  const cats = []; BADGES.forEach((b) => { if (!cats.includes(b.cat)) cats.push(b.cat); });
-  $('badge-grid').innerHTML = cats.map((cat) => {
-    const list = BADGES.filter((b) => b.cat === cat); let shownLocked = 0;
-    const cells = list.filter((b) => { if (game.badges[b.id]) return true; if (showAllBadges || shownLocked < 1) { shownLocked++; return true; } return false; }).map((b) => game.badges[b.id]
-      ? `<div class="badge on" title="${esc(b.name)}"><span class="bi">${b.emoji}</span><b>${esc(b.name)}</b></div>`
-      : `<div class="badge" title="${esc(b.hint)}"><span class="bi">❔</span><b>${esc(b.name)}</b><small>${esc(b.hint)}</small></div>`).join('');
-    return `<h4 class="badge-cat">${esc(cat)}</h4><div class="badge-row">${cells}</div>`;
-  }).join('');
-  $('btn-badges-all').textContent = showAllBadges ? 'Mostra solo i prossimi' : 'Mostra tutti i traguardi';
-  let withCover = 0, total = 0;
-  Object.keys(subjects).forEach((k) => subjects[k].materials.forEach((m) => { total++; if (m.photo) withCover++; }));
-  $('lib-count').textContent = `Hai ${total} ${total === 1 ? 'libro o quaderno' : 'libri e quaderni'}, ${withCover} con la foto della copertina 📸`;
+  try {
+    const L = levelInfo(game.xp || 0), st = streakInfo();
+    const chips = $('hero-chips');
+    if (chips) chips.innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n}</span><span class="gchip">⭐ ${game.xp || 0} XP</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
+      + ((game.packs || 0) > 0 ? `<button type="button" class="gchip gold" id="chip-packs" aria-label="${game.packs} bustine da aprire">🎴 ${game.packs}</button>` : '')
+      + ((game.pending && game.pending.length) ? `<button type="button" class="gchip gold" id="chip-album" aria-label="${game.pending.length} figurine da attaccare">📖 ${game.pending.length}</button>` : '');
+    document.querySelectorAll('.xp-fill').forEach((el) => { if (el.id !== 'room-combo-fill' && el.id !== 'album-fill' && el.id !== 'month-fill') el.style.width = L.pct + '%'; });
+    const nxt = !L.next ? `Livello ${LEVEL_MAX} raggiunto: sei una leggenda! 👑`
+      : L.next.tier !== L.cur.tier ? `Ancora ${L.toNext} XP per il livello ${L.next.n} e diventare ${L.next.emoji} ${L.next.tier}`
+        : `Ancora ${L.toNext} XP per il livello ${L.next.n} di ${LEVEL_MAX}`;
+    document.querySelectorAll('.xp-text').forEach((el) => { el.textContent = nxt; });
+    const mascot = $('mascot-line'); if (mascot) mascot.textContent = mascotMessage();
+    const ln = $('lvl-name'); if (ln) ln.textContent = `${L.cur.emoji} ${L.cur.tier} · livello ${L.cur.n}`;
+    const lx = $('lvl-xp'); if (lx) lx.textContent = `${game.xp || 0} XP`;
+    const ls = $('lvl-streak'); if (ls) ls.textContent = `🔥 Serie ${st.cur} · record ${st.best}`;
+  } catch (e) { console.warn('renderGame level', e); }
+  try {
+    const uq = uniqueStickers();
+    const ac = $('album-count'); if (ac) ac.textContent = `${uq} di ${STICKERS.length}`;
+    const af = $('album-fill'); if (af) af.style.width = Math.round(uq / STICKERS.length * 100) + '%';
+    const pn = $('pack-n'); if (pn) pn.textContent = String(game.packs || 0);
+    const bop = $('btn-open-pack'); if (bop) bop.disabled = (game.packs || 0) < 1;
+    const pend = (game.pending && game.pending.length) || 0;
+    const apb = $('album-pend-badge'); if (apb) { apb.textContent = String(pend); apb.classList.toggle('hidden', !pend); }
+    const boa = $('btn-open-album'); if (boa) boa.setAttribute('aria-label', pend ? `Apri l'album: ${pend} figurine da attaccare` : 'Apri l\'album');
+    const am = $('album-mini');
+    if (am) am.innerHTML = STICKER_THEMES.map((t) => { const n = stuckCount(t.id), full = n >= t.items.length;
+      return `<button type="button" class="atm${full ? ' full' : ''}" data-page="${t.id}" aria-label="${esc(t.name)}: ${n} di ${t.items.length}"><span aria-hidden="true">${t.emoji}</span><small>${n}/${t.items.length}</small></button>`; }).join('');
+    if ($('dlg-album') && $('dlg-album').open) renderAlbum();
+  } catch (e) { console.warn('renderGame album', e); }
+  try {
+    const got = BADGES.filter((b) => game.badges && game.badges[b.id]).length;
+    const bc = $('badge-count'); if (bc) bc.textContent = `${got} di ${BADGES.length}`;
+    const cats = []; BADGES.forEach((b) => { if (!cats.includes(b.cat)) cats.push(b.cat); });
+    const bg = $('badge-grid');
+    if (bg) {
+      bg.innerHTML = cats.map((cat) => {
+        const list = BADGES.filter((b) => b.cat === cat); let shownLocked = 0;
+        const cells = list.filter((b) => { if (game.badges && game.badges[b.id]) return true; if (showAllBadges || shownLocked < 1) { shownLocked++; return true; } return false; }).map((b) => (game.badges && game.badges[b.id])
+          ? `<div class="badge on" title="${esc(b.name)}"><span class="bi">${b.emoji}</span><b>${esc(b.name)}</b></div>`
+          : `<div class="badge" title="${esc(b.hint)}"><span class="bi">❔</span><b>${esc(b.name)}</b><small>${esc(b.hint)}</small></div>`).join('');
+        return `<div class="badge-cat-block"><h4 class="badge-cat">${esc(cat)}</h4><div class="badge-row">${cells}</div></div>`;
+      }).join('');
+    }
+    const bba = $('btn-badges-all'); if (bba) bba.textContent = showAllBadges ? 'Mostra solo i prossimi' : 'Mostra tutti i traguardi';
+  } catch (e) { console.warn('renderGame badges', e); }
+  try {
+    let withCover = 0, total = 0;
+    Object.keys(subjects || {}).forEach((k) => (subjects[k].materials || []).forEach((m) => { total++; if (m.photo) withCover++; }));
+    const lc = $('lib-count'); if (lc) lc.textContent = `Hai ${total} ${total === 1 ? 'libro o quaderno' : 'libri e quaderni'}, ${withCover} con la foto della copertina 📸`;
+  } catch (e) { console.warn('renderGame lib', e); }
+  try { renderMonthReward(); } catch (e) {}
 }
 
 /* ---------- missione: una cosa alla volta, scegli tu ---------- */
@@ -2362,14 +2483,14 @@ function renderProgress(celebrate) {
   mb.textContent = p.done ? `▶ Continua la missione (${left} da trovare)` : `▶ Inizia la missione (${left} cose)`;
   rewardButton.textContent = draw ? '🎟️ Rivedi il coupon' : '🎡 Gira la ruota';
   $('reward-status').textContent = prize
-    ? `Premio già ottenuto per questa giornata: ${prize.title}. Coupon da mostrare a un adulto.`
-    : full ? 'Zaino completo! Hai un giro disponibile per questa giornata.'
-      : 'Completa lo zaino per sbloccare la ruota.';
-  if (rewards.tickets) $('reward-status').textContent += ` Ticket accumulati: ${rewards.tickets}.`;
-  $('reward-status-2').textContent = $('reward-status').textContent;
+    ? `Oggi: ${prize.title} (coupon da mostrare a un adulto).`
+    : full ? 'Zaino completo! Puoi girare la ruota di oggi.'
+      : 'Completa lo zaino per girare la ruota.';
+  const rs2 = $('reward-status-2'); if (rs2) rs2.textContent = $('reward-status').textContent;
   const b2 = $('btn-open-wheel-2'), can = full || !!draw;
   b2.disabled = !can; b2.textContent = draw ? '🎟️ Rivedi il coupon' : full ? '🎡 Gira la ruota' : '🔒 Completa lo zaino per girare';
   $('ticket-n').textContent = String(rewards.tickets || 0);
+  try { renderMonthReward(); } catch (e) {}
   return p;
 }
 
@@ -2408,6 +2529,8 @@ function toggleItem(id, value) {
     recordCompletion(state.day);
     awardXp(`${date}:full`, 50, 'Zaino pronto!'); awardPack(`${date}:pack`, PACKS.full);
     try {
+      const nm = (profile && profile.name) || '';
+      showWow('🎒', nm ? `Zaino pronto, ${nm}!` : 'Zaino pronto!', 'Super! Ora puoi girare la ruota 🎡', 2800);
       confetti({ big: true });
       sparkleBurst(null, null, 20);
       const ring = $('ring');
@@ -2416,12 +2539,10 @@ function toggleItem(id, value) {
       if (ht) { ht.classList.add('hero-title-wow'); setTimeout(() => ht.classList.remove('hero-title-wow'), 4000); }
       buzz([80, 40, 80, 40, 120]);
       if (typeof Music !== 'undefined' && Music.jingle) Music.jingle();
-      const nm = (profile && profile.name) || '';
       speak(nm ? `Zaino pronto, ${nm}! Bravo!` : 'Zaino pronto! Bravo!');
     } catch (e) { console.warn('celebrazione zaino', e); }
     try { checkBadges(); } catch (e) {}
     try { renderGame(); } catch (e) {}
-    /* Missione segreta anche a zaino completato dalla lista (non solo dalla modalità missione) */
     try {
       mission.secretShown = false;
       maybeShowSecretMission(800);
@@ -2586,6 +2707,30 @@ function openWheel() {
 }
 $('btn-open-wheel').onclick = openWheel;
 $('btn-open-wheel-2').onclick = openWheel;
+try {
+  const br = $('btn-redeem-tickets');
+  if (br) br.onclick = openRedeemDialog;
+  const bc = $('btn-confirm-redeem');
+  if (bc) bc.onclick = confirmRedeemTickets;
+  const goalInp = $('set-ticket-goal');
+  if (goalInp) goalInp.addEventListener('change', () => {
+    const n = parseInt(goalInp.value, 10);
+    monthReward.goal = Number.isFinite(n) ? Math.max(1, Math.min(50, n)) : DEFAULT_MONTH_REWARD.goal;
+    goalInp.value = String(monthReward.goal);
+    saveMonthReward();
+    renderMonthReward();
+    toast(`Servono ${monthReward.goal} ticket per usare il premio`);
+  });
+  const titleInp = $('set-ticket-prize');
+  if (titleInp) titleInp.addEventListener('change', () => {
+    const t = titleInp.value.trim().slice(0, 80);
+    monthReward.title = t || DEFAULT_MONTH_REWARD.title;
+    titleInp.value = monthReward.title;
+    saveMonthReward();
+    renderMonthReward();
+    toast('Premio del mese aggiornato ✅');
+  });
+} catch (e) { console.warn('month reward ui', e); }
 $('btn-spin').onclick = () => {
   if (wheelBusy || !activeWheelDate) return;
   const date = activeWheelDate;
@@ -2606,6 +2751,7 @@ $('btn-spin').onclick = () => {
   if (prize.type === 'sticker' && prize.packs) grantPacks(prize.packs, true);
   if (isTicket) {
     try { toast('🎟️ +1 ticket per la ricompensa di fine mese!'); } catch (e) {}
+    try { renderMonthReward(); } catch (e) {}
   }
   wheelBusy = true;
   const btnSpin = $('btn-spin');
@@ -2629,6 +2775,7 @@ $('btn-spin').onclick = () => {
     try { render(); } catch (e) {}
     try { confetti({ big: true }); } catch (e) {}
     try { sparkleBurst(null, null, 16); } catch (e) {}
+    try { showWow(isTicket ? '🎟️' : '🎁', prize.title, 'Mostra il coupon a un adulto', 2200); } catch (e) {}
     try { checkBadges(); } catch (e) {}
     try { speak(`Hai vinto: ${prize.title}.`); } catch (e) {}
   }, reducedMotion ? 0 : 4300);
@@ -5271,6 +5418,27 @@ function showTab(name) {
 try {
   const tb = $('tabbar');
   if (tb) tb.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+  /* Barra inferiore a scomparsa: nasconde scorrendo in giù, riappare scorrendo in su */
+  (() => {
+    if (!tb) return;
+    let lastY = window.scrollY || 0, ticking = false, hidden = false;
+    const apply = () => {
+      const y = window.scrollY || 0;
+      const delta = y - lastY;
+      if (y < 24) {
+        if (hidden) { tb.classList.remove('tabbar-hide'); hidden = false; }
+      } else if (delta > 8 && !hidden) {
+        tb.classList.add('tabbar-hide'); hidden = true;
+      } else if (delta < -8 && hidden) {
+        tb.classList.remove('tabbar-hide'); hidden = false;
+      }
+      lastY = y; ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+    tb.addEventListener('focusin', () => { tb.classList.remove('tabbar-hide'); hidden = false; });
+  })();
   let startTab = 'zaino'; try { startTab = sessionStorage.getItem('zaino_tab') || 'zaino'; } catch (e) { /* niente */ }
   showTab(startTab);
   const dv = $('day-view'), wk = $('week');
@@ -6061,6 +6229,7 @@ function awardRoomTicket(n) {
     try {
       const el = $('ticket-n'); if (el) el.textContent = String(rewards.tickets || 0);
       const el2 = $('ticket-count'); if (el2) el2.textContent = `Ticket accumulati: ${rewards.tickets}.`;
+      renderMonthReward();
     } catch (e) {}
   }
 }

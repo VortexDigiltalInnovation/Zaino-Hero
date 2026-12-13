@@ -1675,3 +1675,132 @@ html.xmas-edition body::after{
   .splash-card,.splash-logo,.splash-sparkle,.splash-go,.splash-greet,.splash-title,.splash-sub{animation:none!important}
   .splash-particles{display:none}
 }
+
+/* Premio del mese / ticket redeem */
+.month-reward-box{
+  margin-top:10px;padding:12px;border-radius:16px;
+  background:linear-gradient(145deg,#6366f122,#a855f718);
+  border:1px solid #a855f744;
+}
+.month-reward-box .month-progress{font-weight:800;font-size:1.1rem}
+.month-reward-box .month-bar{margin:8px 0 10px;height:8px}
+.month-reward-box .month-bar i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#a855f7,#fbbf24);
+  width:var(--p,0%);transition:width .4s ease;
+}
+#btn-redeem-tickets:disabled{opacity:.45;filter:grayscale(.3)}
+#btn-redeem-tickets:not(:disabled){
+  animation:splashGoPulse 2.2s ease-in-out infinite;
+}
+.calm #btn-redeem-tickets:not(:disabled){animation:none}
+
+/* Tabbar a scomparsa */
+.tabbar{
+  transition: transform .28s ease, opacity .28s ease;
+  will-change: transform;
+}
+.tabbar.tabbar-hide{
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+.calm .tabbar{transition:none}
+
+/* Traguardi sempre visibili (non più in accordion chiuso) */
+#acc-badges .badge-grid{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+#acc-badges .badge-cat{margin:0 0 6px;font-size:.85rem;color:var(--mut)}
+#acc-badges .badge-row{display:flex;flex-wrap:wrap;gap:8px}
+#acc-badges .badge{
+  flex:0 0 auto;min-width:96px;max-width:120px;
+  padding:10px 8px;border-radius:14px;text-align:center;
+  background:var(--card2);border:1px solid var(--line);
+}
+#acc-badges .badge.on{border-color:#fbbf2488;background:linear-gradient(145deg,#fbbf2418,#a855f714)}
+
+/* Premi: tre blocchi numerati */
+.prize-block-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+.prize-block-h h3{margin:0;font-size:1.1rem}
+.prize-block-n{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;color:#fff;
+  background:linear-gradient(145deg,#6366f1,#a855f7);
+  box-shadow:0 4px 12px #6366f155;
+}
+#block-oggi .prize-block-n{background:linear-gradient(145deg,#f59e0b,#ef4444)}
+#album-card .prize-block-n{background:linear-gradient(145deg,#10b981,#06b6d4)}
+#month-reward-box .prize-block-n{background:linear-gradient(145deg,#a855f7,#ec4899)}
+.prize-block .btn-xl{width:100%}
+
+/* Coupon leggibile da lontano (adulto) */
+.coupon-adult-label{
+  font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#fbbf24;margin:0 0 8px;
+}
+.coupon-big-prize,.reward-coupon .coupon-big-prize,#coupon-prize.coupon-big-prize{
+  display:block;font-size:clamp(1.4rem,5.5vw,1.9rem);font-weight:900;line-height:1.2;
+  margin:6px 0 10px;text-align:center;
+}
+.reward-coupon.coupon-big{
+  padding:16px 14px;border-radius:18px;
+  background:linear-gradient(160deg,#fbbf2422,#a855f718);
+  border:2px dashed #fbbf2488;text-align:center;
+}
+.dlg-in.coupon-big .coupon-big-prize{font-size:clamp(1.5rem,6vw,2.1rem);margin:12px 0}
+
+/* Overlay wow full-screen */
+.wow-overlay{
+  position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%,#1e1b4b ee,#0f172a f2);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .35s ease,visibility .35s;
+}
+.wow-overlay.on{opacity:1;visibility:visible;pointer-events:auto}
+.wow-overlay.out{opacity:0}
+.wow-card{
+  text-align:center;padding:28px 24px;max-width:min(90vw,360px);
+  animation:wowIn .55s cubic-bezier(.2,1.3,.4,1) both;
+}
+@keyframes wowIn{
+  0%{transform:scale(.5) translateY(30px);opacity:0}
+  100%{transform:scale(1) translateY(0);opacity:1}
+}
+.wow-emoji{
+  font-size:clamp(4rem,18vw,6rem);line-height:1;margin-bottom:8px;
+  animation:wowBounce 0.7s ease-out both;
+  filter:drop-shadow(0 8px 24px #fbbf2466);
+}
+@keyframes wowBounce{
+  0%{transform:scale(0) rotate(-20deg)}
+  60%{transform:scale(1.2) rotate(8deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+.wow-title{
+  font-size:clamp(1.5rem,6vw,2rem);font-weight:900;margin:0 0 6px;color:#fff;
+  text-shadow:0 4px 20px #0008;
+}
+.wow-sub{font-size:1.05rem;color:#e2e8f0;margin:0;opacity:.95}
+
+/* Medaglia che vola */
+.badge-fly{
+  position:fixed;z-index:230;left:50%;top:42%;transform:translate(-50%,-50%) scale(0);
+  pointer-events:none;text-align:center;
+  animation:badgeFly 2.2s cubic-bezier(.2,1.2,.4,1) forwards;
+}
+.badge-fly .bf-em{font-size:4.5rem;display:block;filter:drop-shadow(0 8px 20px #fbbf2488)}
+.badge-fly .bf-name{
+  display:block;margin-top:8px;font-size:1.15rem;font-weight:900;color:#fff;
+  text-shadow:0 3px 12px #000a;white-space:nowrap;
+}
+@keyframes badgeFly{
+  0%{transform:translate(-50%,-40%) scale(0) rotate(-30deg);opacity:0}
+  25%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}
+  55%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
+  100%{transform:translate(-50%,-120%) scale(.6);opacity:0}
+}
+.calm .wow-overlay,.calm .badge-fly{animation:none!important}
+.calm .wow-emoji{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .wow-card,.wow-emoji,.badge-fly{animation:none!important}
+}
