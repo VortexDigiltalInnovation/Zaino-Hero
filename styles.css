@@ -1868,3 +1868,5 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .day-viewbar .seg-btn{flex:1}
 .day-viewbar .more-menu{flex:0 0 auto}
 .today-line{margin:0 0 8px;font-size:.78rem;text-align:center}
+
+.legend-mini.to-stick{outline:2px dashed #f7d979;outline-offset:-3px}.legend-mini small{display:block;color:#f7d979;font-weight:900}

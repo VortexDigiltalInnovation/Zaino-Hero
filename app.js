@@ -325,7 +325,7 @@ function cleanGame(raw) {
   return {
     xp: num(r.xp, 1000000), books: num(r.books, 100000), awarded, badges, stickers, pending,
     packs: num(r.packs, 99999), opened: num(r.opened, 99999), speed: num(r.speed, 99999),
-    fixedSeeded: r.fixedSeeded === true, catchup: r.catchup === true, gift: r.gift === true, packDay: typeof r.packDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.packDay) ? r.packDay : '', packToday: num(r.packToday, 99), packLater: num(r.packLater, 9999), legendaries: (r.legendaries && typeof r.legendaries === 'object' ? Object.fromEntries(Object.keys(r.legendaries).filter(k => /^[a-z0-9-]{2,24}$/.test(k)).map(k => [k, 1])) : {}), secretWins: num(r.secretWins, 99999),
+    fixedSeeded: r.fixedSeeded === true, catchup: r.catchup === true, gift: r.gift === true, packDay: typeof r.packDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.packDay) ? r.packDay : '', packToday: num(r.packToday, 99), packLater: num(r.packLater, 9999), legendaries: (r.legendaries && typeof r.legendaries === 'object' ? Object.fromEntries(Object.keys(r.legendaries).filter(k => /^[a-z0-9-]{2,24}$/.test(k)).map(k => [k, 1])) : {}), legStuck: Array.isArray(r.legStuck) ? r.legStuck.filter((k) => typeof k === 'string' && /^[a-z0-9-]{2,24}$/.test(k)).slice(0, 100) : [], secretWins: num(r.secretWins, 99999),
     secretDay: typeof r.secretDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.secretDay) ? r.secretDay : '',
     secretMiss: num(r.secretMiss, 99),
     secretLegendDay: typeof r.secretLegendDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.secretLegendDay) ? r.secretLegendDay : ''
@@ -653,7 +653,7 @@ function awardXp(key, amount, label) {
 }
 /* Bustine: quante se ne ricevono per ogni cosa fatta. */
 /* Bustine (v52, più generose): metà zaino 1, zaino pronto 2, ogni 2 livelli 1, ogni traguardo 1 (non quelli dell'album e delle bustine),
-   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. *
+   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. */
 const PACKS = { full: 2, half: 1, book: 0, level: 1, badge: 1, gift: 3 };
 const PACK_DAILY_CAP = 3, LEVEL_PACK_EVERY = 2;
 const PACK_SIZE = 3;
@@ -2110,7 +2110,7 @@ function renderAlbum(dir) {
   /* Incluso eventuali id salvati non più in elenco (non perdere le leggendarie già trovate) */
   const extraIds = Object.keys(legMap).filter((id) => !LEGENDARY.some((x) => x.id === id));
   const legCount = ownedLegend.length + extraIds.length;
-  const legBtns = ownedLegend.map((x) => `<button class="legend-mini" type="button" data-card-view="legend:${x.id}"><span>${x.img ? `<img class="lm-img" alt="" src="${x.img}">` : x.emoji}</span><b>${esc(x.name)}</b></button>`).join('')
+  const legBtns = ownedLegend.map((x) => { const on = (game.legStuck || []).includes(x.id); return `<button class="legend-mini${on ? '' : ' to-stick'}" type="button" data-leg="${x.id}" aria-label="${esc(x.name)}: ${on ? 'apri' : 'attacca nell\'album'}"><span>${x.img ? `<img class="lm-img" alt="" src="${x.img}">` : x.emoji}</span><b>${esc(x.name)}</b>${on ? '' : '<small>📌 Attacca</small>'}</button>`; }).join('')
     + extraIds.map((id) => `<button class="legend-mini" type="button" data-card-view="legend:${id}"><span>💎</span><b>${esc(id)}</b></button>`).join('');
   const legEmpty = legCount ? '' : `<small class="muted">Nessuna leggendaria ancora… completa una missione segreta per trovarne una!</small>`;
   const legEl = $('legendary-collection');
@@ -2200,6 +2200,15 @@ function stickAll() {
 $('alb-page').addEventListener('click', (e) => { const b = e.target.closest('[data-stick]'); if (b) stickSticker(b.dataset.stick); });
 $('alb-tray').addEventListener('click', (e) => { const b = e.target.closest('[data-stick]'); if (b) stickSticker(b.dataset.stick); });
 $('alb-stick-all').onclick = stickAll;
+$('legendary-collection').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-leg],[data-card-view]'); if (!b) return;
+  const id = b.dataset.leg;
+  if (!id) { showCardDetail(b.dataset.cardView); return; }
+  if (!(game.legStuck || []).includes(id)) {
+    game.legStuck = (game.legStuck || []).concat(id); saveGame(); renderAlbum();
+    buzz(25); sfx('reveal'); confetti(); toast('👑 Leggendaria attaccata! Toccala per aprirla.');
+  } else showCardDetail('legend:' + id);
+});
 $('alb-open-pack').onclick = () => { $('dlg-album').close(); openPack(); };
 $('alb-prev').onclick = () => { const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i > 0) gotoAlbumPage(STICKER_THEMES[i - 1].id); };
 $('alb-next').onclick = () => { const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i < STICKER_THEMES.length - 1) gotoAlbumPage(STICKER_THEMES[i + 1].id); };

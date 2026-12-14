@@ -1,0 +1,5 @@
+Zaino Hero v78
+- Bustine: tornano ad aprirsi (un commento non chiuso in app.js nascondeva una parte del codice).
+- Missione segreta: il tasto «Completata!» funziona.
+- Leggendarie: si attaccano nell'album e poi si aprono.
+- Natale: tolto il riquadro scuro dietro i disegni.
