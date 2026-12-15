@@ -2354,11 +2354,21 @@ function maybeShowSecretMission(delay) {
 }
 function showSecretMission(delay) {
   if (mission.secretShown) return; mission.secretShown = true;
-  const sm = SECRET_MISSIONS[Math.floor(Math.random() * SECRET_MISSIONS.length)];
+  const sm = SECRET_MISSIONS[Math.floor(Math.random() * SECRET_MISSIONS.length)] || SECRET_MISSIONS[0];
   const go = () => {
-    if ($('dlg-secret-mission').open) return;
-    $('secret-mission-title').textContent = sm.title; $('secret-mission-text').textContent = sm.text; $('secret-mission-emoji').textContent = sm.emoji;
-    openDialog($('dlg-secret-mission')); try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) {}
+    try {
+      const dlg = $('dlg-secret-mission');
+      if (!dlg || dlg.open) return;
+      const t = $('secret-mission-title'), tx = $('secret-mission-text'), em = $('secret-mission-emoji');
+      if (t) t.textContent = sm.title || 'Missione segreta';
+      if (tx) tx.textContent = sm.text || 'Completa la missione per un premio!';
+      if (em) em.textContent = sm.emoji || '🕵️';
+      openDialog(dlg);
+      try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) {}
+    } catch (err) {
+      mission.secretShown = false;
+      console.warn('showSecretMission', err);
+    }
   };
   if (delay) setTimeout(go, delay); else go();
 }
@@ -2367,29 +2377,44 @@ function stopMissionTimer() {
   $('mission-time').textContent = '⏱ senza fretta'; $('mission-time').classList.remove('warn');
   $('btn-mission-timer').textContent = '⏱ Sfida 3 minuti';
 }
-$('btn-secret-complete').onclick = () => {
-  game.secretWins = (game.secretWins || 0) + 1;
-  const today = isoDate(new Date());
-  const alreadyLegendToday = game.secretLegendDay === today;
-  /* Max 1 leggendaria al giorno: altrimenti XP + chance bustina */
-  if (!alreadyLegendToday && Math.random() < 0.55) {
-    game.secretLegendDay = today;
-    const unowned = LEGENDARY.filter((x) => !game.legendaries[x.id]);
-    const card = unowned.length ? unowned[Math.floor(Math.random() * unowned.length)] : LEGENDARY[Math.floor(Math.random() * LEGENDARY.length)];
-    game.legendaries[card.id] = (game.legendaries[card.id] || 0) + 1;
-    grantXp(30, 'Missione segreta');
-    saveGame();
-    $('dlg-secret-mission').close();
-    showLegendDetail(card, `Ricompensa segreta · ${game.secretWins} trovate`);
-  } else {
-    grantXp(25, 'Missione segreta');
-    const got = earnPacks(1, 'missione segreta', false);
-    saveGame();
-    $('dlg-secret-mission').close();
-    toast(got ? '🕵️ Missione segreta! +25 XP e una bustina 🎴' : '🕵️ Missione segreta! +25 XP (bustina in coda se il tetto giornaliero è pieno)');
-  }
-  renderGame(); confetti();
-};
+(() => {
+  const btn = $('btn-secret-complete');
+  if (!btn) return;
+  btn.onclick = (ev) => {
+    if (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {} }
+    const dlg = $('dlg-secret-mission');
+    /* Chiudi SUBITO così l’app non resta bloccata anche se qualcosa dopo fallisce */
+    try { if (dlg && dlg.open) dlg.close(); } catch (e) {}
+    try {
+      game.secretWins = (game.secretWins || 0) + 1;
+      const today = isoDate(new Date());
+      const alreadyLegendToday = game.secretLegendDay === today;
+      /* Max 1 leggendaria al giorno: altrimenti XP + chance bustina */
+      if (!alreadyLegendToday && Math.random() < 0.55) {
+        game.secretLegendDay = today;
+        if (!game.legendaries) game.legendaries = {};
+        const unowned = LEGENDARY.filter((x) => !game.legendaries[x.id]);
+        const card = unowned.length ? unowned[Math.floor(Math.random() * unowned.length)] : LEGENDARY[Math.floor(Math.random() * LEGENDARY.length)];
+        game.legendaries[card.id] = (game.legendaries[card.id] || 0) + 1;
+        grantXp(30, 'Missione segreta');
+        saveGame();
+        try { showLegendDetail(card, `Ricompensa segreta · ${game.secretWins} trovate`); } catch (e) {
+          toast('🕵️ Missione segreta! +30 XP e figurina leggendaria 💎');
+        }
+      } else {
+        grantXp(25, 'Missione segreta');
+        const got = earnPacks(1, 'missione segreta', false);
+        saveGame();
+        toast(got ? '🕵️ Missione segreta! +25 XP e una bustina 🎴' : '🕵️ Missione segreta! +25 XP (bustina in coda se il tetto giornaliero è pieno)');
+      }
+      try { renderGame(); confetti(); } catch (e) {}
+    } catch (err) {
+      try { if (dlg && dlg.open) dlg.close(); } catch (e) {}
+      try { toast('🕵️ Missione completata!'); } catch (e) {}
+      console.warn('secret mission reward', err);
+    }
+  };
+})();
 function startMissionTimer() {
   mission.timerOn = true; mission.endsAt = Date.now() + 180000;
   $('btn-mission-timer').textContent = '⏹ Niente sfida';

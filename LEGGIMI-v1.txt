@@ -1,0 +1,16 @@
+Zaino Hero v1 — Nuovo inizio + fix missione segreta + grafica leggendarie
+
+1. Numerazione ripartita da 1 (più chiaro e pulito).
+
+2. Missione segreta
+   - Il dialogo non blocca più l’app
+   - «Completata!» e la ✕ chiudono sempre in modo affidabile
+   - Logica premi protetta da errori (try/catch)
+   - Chiudi subito il dialogo, poi assegna XP / leggendaria / bustina
+
+3. Figurine leggendarie (hero series)
+   - Presentazione premium: cornice oro, foil, alone, ombre profonde
+   - Slot album e dettaglio con look da carta collezionabile di alto livello
+   - Animazioni shine e tilt più ricche
+
+Dopo il deploy: chiudi l’app dal task switcher e riaprila. Se serve: Altro → Pulisci cache.
