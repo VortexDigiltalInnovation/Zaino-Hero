@@ -1,0 +1,6 @@
+Zaino Hero v2 — Missioni segrete chiare
+
+- Ogni missione ha ora 'Cosa devi fare' (azione concreta) e 'È finita quando…' (come capire che è completata).
+- Testi riscritti per tutte le 20 missioni, senza frasi vaghe.
+- Il riquadro spiega il premio (+25 XP e una bustina, a volte una leggendaria).
+- Pulsanti rinominati: 'Fatto! Prendo il premio' e 'Non ora (nessun premio)'.

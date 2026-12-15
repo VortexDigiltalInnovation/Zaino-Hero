@@ -721,7 +721,28 @@ const LEGENDARY = [
 {id:'hero-esploratrice',name:'Esploratrice dell’ignoto',emoji:'🚀',img:'bg/leg-esploratrice.webp',desc:'Ha visitato mille mondi. Torna sempre in tempo per la merenda.'},
 {id:'hero-sognatrice',name:'Sognatrice di bolle',emoji:'🫧',img:'bg/leg-sognatrice.webp',desc:'Medita tra le bolle di stelle. Ogni bolla è un’idea per il compito creativo.'}
 ];
-const SECRET_MISSIONS = [{title:'Operazione Calzino Fantasma',text:'Trova il calzino disperso: è in missione sotto il letto?',emoji:'🧦'},{title:'Il Libro Invisibile',text:'Controlla che nessun libro si sia mimetizzato tra i quaderni.',emoji:'🕵️'},{title:'Codice Zaino Segreto',text:'Sistema un oggetto al suo posto con una mossa da ninja.',emoji:'🥷'},{title:'Radar Anti-Dimenticanza',text:'Ricontrolla il diario come un detective professionista.',emoji:'🔎'},{title:'Missione Calza Magica',text:'Metti in ordine come se Babbo Natale controllasse la lista dello zaino.',emoji:'🧦'},{title:'Operazione Fiocco di Neve',text:'Trova l’oggetto sparito prima che si sciolga… ehm, prima della scuola.',emoji:'❄️'},{title:'Slitta Express',text:'Prepara tutto in un baleno: la slitta non aspetta i ritardatari!',emoji:'🛷'},{title:'Lista dei Desideri',text:'Controlla due volte ogni cosa. Babbo Natale lo fa sempre così.',emoji:'📜'}];
+const SECRET_MISSIONS = [
+  {title:'Operazione Calzino Fantasma',text:'Un calzino è sparito e tocca a te ritrovarlo!',emoji:'🧦',todo:'Guarda sotto il letto e dentro la cartella: se trovi un calzino spaiato, mettilo nel cesto dei panni.',done:'Hai guardato in tutti e due i posti.'},
+  {title:'Il Libro Invisibile',text:'Un libro potrebbe nascondersi tra i quaderni.',emoji:'🕵️',todo:'Tira fuori i quaderni dallo zaino uno alla volta e controlla che tra loro non ci sia un libro che non serve oggi.',done:'Nello zaino ci sono solo i libri di domani.'},
+  {title:'Codice Zaino Segreto',text:'Una mossa da ninja per mettere in ordine.',emoji:'🥷',todo:'Scegli UN oggetto fuori posto nello zaino o sulla scrivania e mettilo dove deve stare, in silenzio come un ninja.',done:'L’oggetto è al suo posto.'},
+  {title:'Radar Anti-Dimenticanza',text:'Il diario deve essere controllato come fa un detective.',emoji:'🔎',todo:'Apri il diario e leggi i compiti scritti. Poi controlla che ogni libro o quaderno che serve sia nello zaino.',done:'Hai letto il diario e hai tutto quello che ti serve.'},
+  {title:'Missione Calza Magica',text:'Babbo Natale controlla la lista, e tu?',emoji:'🧦',todo:'Tocca tutte le cose nello zaino e conta: ci sono libri, quaderni, astuccio e diario? Dì ad alta voce “tutto presente!”.',done:'Hai contato tutto e non manca niente.'},
+  {title:'Operazione Fiocco di Neve',text:'Qualcosa è sparito, trovalo prima di andare a scuola!',emoji:'❄️',todo:'Pensa a un oggetto che di solito ti dimentichi (borraccia, merenda, penna…) e vai a controllare che sia nello zaino.',done:'Hai trovato l’oggetto e l’hai messo nello zaino.'},
+  {title:'Slitta Express',text:'La slitta non aspetta i ritardatari!',emoji:'🛷',todo:'Controlla l’elenco delle cose da portare e spuntale tutte, più in fretta che puoi (ma senza saltarne nessuna).',done:'Tutte le cose dell’elenco sono nello zaino.'},
+  {title:'Lista dei Desideri',text:'Babbo Natale controlla sempre due volte.',emoji:'📜',todo:'Controlla la lista del giorno DUE volte: la prima toccando ogni cosa, la seconda guardandola con attenzione.',done:'Hai fatto due controlli completi.'},
+  {title:'Operazione Pacco Segreto',text:'Un regalo nascosto? Forse è una merenda extra!',emoji:'🎁',todo:'Guarda in ogni tasca dello zaino e cerca cose che non dovrebbero esserci (carte, fogli vecchi, giochi). Togli quello che non serve a scuola.',done:'Le tasche sono controllate e vuote di cose inutili.'},
+  {title:'Il Folletto dello Zaino',text:'Un folletto dispettoso ha spostato un oggetto.',emoji:'🧝',todo:'Guarda se qualche oggetto è nel posto sbagliato (per esempio il diario tra i quaderni) e rimettilo dove va.',done:'Tutto è nel suo posto.'},
+  {title:'Missione Renna Veloce',text:'Più veloce della renna di Babbo Natale!',emoji:'🦌',todo:'Prepara l’astuccio: metti dentro penna, matita, gomma e temperino, poi chiudilo.',done:'L’astuccio è pronto e chiuso.'},
+  {title:'Il Biscotto Misterioso',text:'Qualcuno ha lasciato briciole nello zaino.',emoji:'🍪',todo:'Apri lo zaino, guarda nel fondo e togli briciole, carte o avanzi di merenda.',done:'Il fondo dello zaino è pulito.'},
+  {title:'Sciarpa Perduta',text:'Fuori fa freddo, bisogna essere pronti!',emoji:'🧣',todo:'Controlla che sciarpa, guanti o giacca siano pronti vicino alla porta, così domani non li cerchi.',done:'Gli indumenti per il freddo sono pronti.'},
+  {title:'Stella Cometa',text:'Segui la stella verso la cosa che stavi dimenticando.',emoji:'⭐',todo:'Chiediti: “Cosa mi sto dimenticando?”. Pensa alle lezioni di domani, controlla e metti nello zaino quello che manca.',done:'Hai trovato cosa mancava (o hai controllato che non manca niente).'},
+  {title:'Operazione Pupazzo di Neve',text:'Una pila di libri precisa come un pupazzo di neve.',emoji:'⛄',todo:'Impila i libri uno sopra l’altro, dal più grande al più piccolo, poi mettili nello zaino con la schiena rivolta verso di te.',done:'I libri sono in pila ordinata nello zaino.'},
+  {title:'Segreto dell’Albero',text:'Un quaderno si è nascosto, cerchiamolo!',emoji:'🎄',todo:'Cerca il quaderno di una materia di domani sulla scrivania, sul divano o in camera. Poi mettilo nello zaino.',done:'Il quaderno è nello zaino.'},
+  {title:'Cacciatore di Matite',text:'Una matita potrebbe essere in missione.',emoji:'✏️',todo:'Conta le matite e le penne dell’astuccio: controlla che scrivano e, se serve, appuntale.',done:'Penne e matite funzionano e sono nell’astuccio.'},
+  {title:'Agente Merenda',text:'Una spia non dimentica mai la merenda.',emoji:'🍎',todo:'Controlla di avere merenda e panino (se serve) già pronti vicino allo zaino o dentro.',done:'La merenda è pronta.'},
+  {title:'Codice Astuccio',text:'Il codice è completo solo se non manca niente.',emoji:'🖊️',todo:'Apri l’astuccio e controlla che ci siano penna, matita, gomma e temperino.',done:'Nell’astuccio c’è tutto.'},
+  {title:'Radar della Borraccia',text:'Niente tuffi nello zaino!',emoji:'💧',todo:'Riempi la borraccia, chiudila bene e controlla capovolgendola sul lavandino che non perda.',done:'La borraccia è piena e non perde.'}
+];
 
 
 
@@ -1371,20 +1392,6 @@ const ZH_EXTRA3 = {
 ]
 };
 STICKER_THEMES.forEach((t) => { (ZH_EXTRA3[t.id] || []).forEach(([em, nm, jk]) => { t.items.push(em); STICKER_INFO[t.id + String(t.items.length).padStart(2, '0')] = [nm, jk]; }); });
-SECRET_MISSIONS.push(
-  {title:'Operazione Pacco Segreto',text:'Controlla che nello zaino non ci sia un regalo di Natale nascosto: forse una merenda extra!',emoji:'🎁'},
-  {title:'Il Folletto dello Zaino',text:'Un folletto ha spostato un oggetto. Trovalo e rimettilo al suo posto!',emoji:'🧝'},
-  {title:'Missione Renna Veloce',text:'Prepara l’astuccio più in fretta della renna di Babbo Natale!',emoji:'🦌'},
-  {title:'Il Biscotto Misterioso',text:'Qualcuno ha lasciato una briciola nello zaino. Scopri chi è stato!',emoji:'🍪'},
-  {title:'Sciarpa Perduta',text:'Controlla che sciarpa e guanti siano pronti per il freddo. Sai quanto fa freddo fuori?',emoji:'🧣'},
-  {title:'Stella Cometa',text:'Segui la stella: ti porta all’oggetto che stavi dimenticando.',emoji:'⭐'},
-  {title:'Operazione Pupazzo di Neve',text:'Costruisci una pila di libri ordinata come un pupazzo di neve. Più precisa che puoi!',emoji:'⛄'},
-  {title:'Segreto dell’Albero',text:'Sotto l’albero c’è un quaderno nascosto: guarda se è già nello zaino.',emoji:'🎄'},
-  {title:'Cacciatore di Matite',text:'Conta le tue matite: sono tutte appuntite e pronte? Una potrebbe essere in missione.',emoji:'✏️'},
-  {title:'Agente Merenda',text:'La merenda è al sicuro? Controllala come una vera spia!',emoji:'🍎'},
-  {title:'Codice Astuccio',text:'Apri l’astuccio e verifica penna, gomma e temperino. Il codice è completo?',emoji:'🖊️'},
-  {title:'Radar della Borraccia',text:'Controlla che la borraccia sia piena e ben chiusa. Niente tuffi nello zaino!',emoji:'💧'}
-);
 
 const STICKERS = [];
 STICKER_THEMES.forEach((t) => t.items.forEach((emoji, i) => {
@@ -2362,6 +2369,9 @@ function showSecretMission(delay) {
       const t = $('secret-mission-title'), tx = $('secret-mission-text'), em = $('secret-mission-emoji');
       if (t) t.textContent = sm.title || 'Missione segreta';
       if (tx) tx.textContent = sm.text || 'Completa la missione per un premio!';
+      const td = $('secret-mission-todo'), dn = $('secret-mission-done');
+      if (td) td.textContent = sm.todo || sm.text || 'Controlla lo zaino con attenzione.';
+      if (dn) dn.textContent = sm.done || 'Hai fatto davvero quello che dice la missione.';
       if (em) em.textContent = sm.emoji || '🕵️';
       openDialog(dlg);
       try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) {}

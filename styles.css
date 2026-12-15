@@ -1889,3 +1889,11 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .legend-mini{min-width:96px;border:2px solid #f3cf69;border-radius:14px;padding:10px 6px;background:linear-gradient(150deg,#4a2d8a 0%,#1e5a8a 40%,#a67c1a 100%);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 18px #d6b85c44,inset 0 1px 0 #fff4;position:relative;overflow:hidden}
 .legend-mini::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#fff5 0%,#fff0 30%,#fff0 60%,#fff3 100%);pointer-events:none}
 .legend-mini span{font-size:2.1rem;filter:drop-shadow(0 2px 4px #0006)}.legend-mini b{font-size:.68rem;font-weight:800;text-shadow:0 1px 2px #000}
+
+.dlg-secret .secret-flavor{margin:0;color:var(--mut);font-style:italic}
+.dlg-secret .secret-box{width:100%;text-align:left;border-radius:14px;padding:10px 12px;border:1.5px solid var(--line);background:var(--card2)}
+.dlg-secret .secret-box b{display:block;font-size:.95rem;margin-bottom:2px}
+.dlg-secret .secret-box p{margin:0;font-size:1.05rem;line-height:1.35;color:var(--txt)}
+.dlg-secret .secret-todo{border-color:#d7b65c;background:#fbbf2418}
+.dlg-secret .secret-done{border-color:#5fbf7a;background:#5fbf7a18}
+.dlg-secret .secret-how{margin:2px 0 0;color:var(--mut)}

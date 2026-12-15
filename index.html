@@ -720,7 +720,7 @@
 
 <!-- Dialog dettagli e missioni segrete -->
 <dialog id="dlg-sticker-detail" class="dlg-sticker-detail"><div class="dlg-in stack"><div class="row between"><h3>✨ Figurina da vicino</h3><button class="btn btn-icon" data-close aria-label="Chiudi">✕</button></div><div id="sticker-detail-card" class="detail-card"></div></div></dialog>
-<dialog id="dlg-secret-mission" class="dlg-secret"><div class="dlg-in stack center"><div class="row between"><h3>🕵️ Missione segreta!</h3><button class="btn btn-icon" data-close aria-label="Chiudi">✕</button></div><div id="secret-mission-emoji" class="secret-emoji"></div><h2 id="secret-mission-title"></h2><p id="secret-mission-text"></p><p class="muted small">Missione bonus: premio garantito · chance figurina LEGENDARIA!</p><button class="btn btn-gold btn-xl" id="btn-secret-complete" type="button">🏆 Completata!</button><button class="btn btn-soft" data-close type="button" style="margin-top:4px">Chiudi senza premio</button></div></dialog>
+<dialog id="dlg-secret-mission" class="dlg-secret"><div class="dlg-in stack center"><div class="row between"><h3>🕵️ Missione segreta!</h3><button class="btn btn-icon" data-close aria-label="Chiudi">✕</button></div><div id="secret-mission-emoji" class="secret-emoji"></div><h2 id="secret-mission-title"></h2><p id="secret-mission-text" class="secret-flavor"></p><div class="secret-box secret-todo"><b>🎯 Cosa devi fare</b><p id="secret-mission-todo"></p></div><div class="secret-box secret-done"><b>✅ È finita quando…</b><p id="secret-mission-done"></p></div><p class="secret-how small">Fai la missione per davvero, poi tocca il pulsante qui sotto per prendere il premio: <b>+25 XP e una bustina</b>, e a volte una figurina <b>LEGGENDARIA</b>!</p><button class="btn btn-gold btn-xl" id="btn-secret-complete" type="button">🏆 Fatto! Prendo il premio</button><button class="btn btn-soft" data-close type="button" style="margin-top:4px">Non ora (nessun premio)</button></div></dialog>
 <!-- Album delle figurine -->
 <dialog id="dlg-album" class="dlg-album" aria-labelledby="album-title">
   <div class="album-wrap">
@@ -848,7 +848,7 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '1';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '2';</script>
 <script src="version.js"></script>
 <script src="app.js?v=1"></script>
 <script src="art-natale.js" defer></script>
