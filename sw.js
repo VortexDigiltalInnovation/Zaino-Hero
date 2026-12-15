@@ -2,7 +2,7 @@
    La versione è in version.js (unica fonte). */
 importScripts('./version.js');
 const VERSION = (typeof SW_CACHE_NAME !== 'undefined' ? SW_CACHE_NAME : 'zaino-hero-v66');
-const ASSETS = ['./index.html', './art-leggendarie.js', './art-animali.js', './art-natale2.js', './art-spazio-cibo.js', './art-sport-magia.js', './art-mezzi-natura-mare.js', './art-natale.js', './styles.css?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '66'), './app.js?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '66'), './version.js', './art-natale.js', './manifest.json',
+const ASSETS = ['./index.html', './art-leggendarie.js', './art-animali.js', './art-natale2.js', './art-spazio-cibo.js', './art-natale.js', './styles.css?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '66'), './app.js?v=' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '66'), './version.js', './art-natale.js', './manifest.json',
   './bg/eroe-mago.webp', './bg/leg-mago.webp', './bg/leg-guerriero.webp', './bg/leg-inventore.webp', './bg/leg-esploratore.webp', './bg/leg-studioso.webp', './bg/leg-maga.webp', './bg/leg-guerriera.webp', './bg/leg-inventrice.webp', './bg/leg-esploratrice.webp', './bg/leg-sognatrice.webp', './bg/eroe-guerriero.webp', './bg/eroe-ingegnere.webp', './bg/eroe-esploratore.webp', './bg/eroe-astro.webp', './bg/eroe-maga.webp', './bg/eroe-guerriera.webp', './bg/eroe-ingegnera.webp', './bg/eroe-studiosa.webp', './bg/eroe-sognatrice.webp',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.ico'];
 const VENDOR = ['zxing-reader.iife.js', 'zxing_reader.wasm', 'tesseract.min.js', 'tesseract-worker.min.js',
