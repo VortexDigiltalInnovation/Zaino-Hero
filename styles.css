@@ -1870,3 +1870,5 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .today-line{margin:0 0 8px;font-size:.78rem;text-align:center}
 
 .legend-mini.to-stick{outline:2px dashed #f7d979;outline-offset:-3px}.legend-mini small{display:block;color:#f7d979;font-weight:900}
+
+.leg-slot{padding:0;overflow:hidden;cursor:pointer}.leg-slot img,.leg-slot>span{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-size:2.4rem}.leg-slot b{position:absolute;left:0;right:0;bottom:0;background:#000c;color:#fde68a;font-size:.6rem;padding:3px 2px;line-height:1.15}.leg-slot.on{border:2px solid #fbbf24}.leg-slot.ready img,.leg-slot.ready>span{opacity:.6}

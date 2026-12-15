@@ -1593,6 +1593,11 @@ function renderDetail(c, o) {
 }
 function showLegendDetail(lg, note) {
   renderDetail({ emoji: lg.emoji, name: lg.name, rarity: 'l', theme: 'fa', num: '★' }, { legend: true, hue: 45, img: lg.img, joke: lg.desc, sub: 'LEGGENDARIA · SUPER RARA', note: note || 'Collezione segreta ultra-limitata' });
+  if (lg.id && (game.legendaries || {})[lg.id] && !(game.legStuck || []).includes(lg.id)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-gold btn-xl'; b.id = 'btn-leg-stick'; b.textContent = '📌 Attacca nell\'album';
+    b.onclick = () => { $('dlg-sticker-detail').close(); stickLegend(lg.id); };
+    $('sticker-detail-card').appendChild(b);
+  }
 }
 function showCardDetail(cardId) {
   if (cardId.startsWith('legend:')) { const lg = LEGENDARY.find((x) => x.id === cardId.slice(7)); if (lg) showLegendDetail(lg); return; }
@@ -2140,9 +2145,38 @@ function renderAlbum(dir) {
   $('alb-hint').textContent = pend ? 'Tocca una figurina: andrà da sola al suo posto nell\'album.' : (game.packs > 0 ? `Nessuna figurina da attaccare. Hai ${game.packs} ${plural(game.packs, 'bustina', 'bustine')} da aprire! 🎁` : 'Nessuna figurina da attaccare: completa lo zaino per avere nuove bustine 🎒');
   if (dir) { const pg = $('alb-page'); pg.classList.remove('turn-next', 'turn-prev'); void pg.offsetWidth; if (!calm) pg.classList.add(dir > 0 ? 'turn-next' : 'turn-prev'); pg.scrollTop = 0; }
   const act = $('album-themes').querySelector('[aria-pressed="true"]'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+  renderLegendPage();
   albumAnim = null;
 }
+function renderLegendPage() {
+  const own = game.legendaries || {}, stuck = game.legStuck || [], on = albumTheme === 'lg';
+  const n = LEGENDARY.filter((x) => stuck.includes(x.id)).length;
+  const wait = LEGENDARY.some((x) => own[x.id] && !stuck.includes(x.id));
+  $('legendary-collection').innerHTML = '';
+  $('album-themes').insertAdjacentHTML('beforeend', `<button type="button" class="chip-sel${wait ? ' has-pend' : ''}" data-theme="lg" aria-pressed="${on}">💎 Leggendarie ${n}/${LEGENDARY.length}</button>`);
+  const last = STICKER_THEMES[STICKER_THEMES.length - 1].id;
+  $('alb-pageno').textContent = `Pagina ${on ? STICKER_THEMES.length + 1 : STICKER_THEMES.findIndex((x) => x.id === albumTheme) + 1} di ${STICKER_THEMES.length + 1}`;
+  if (albumTheme === last) $('alb-next').disabled = false;
+  if (!on) return;
+  $('album-themes').querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === 'lg'));
+  $('alb-prev').disabled = false; $('alb-next').disabled = true;
+  $('alb-page').innerHTML = `<div class="page-head"><span class="pe" style="--pc:#fde68a" aria-hidden="true">💎</span><div><h4>Leggendarie</h4><small>${n} di ${LEGENDARY.length} attaccate</small></div></div><div class="slots">`
+    + LEGENDARY.map((x, i) => {
+      if (!own[x.id]) return `<div class="slot" aria-label="Leggendaria ${i + 1} da trovare"><span class="ghost" aria-hidden="true">❔</span><span class="no">${i + 1}</span></div>`;
+      const s = stuck.includes(x.id);
+      return `<button type="button" class="slot leg-slot${s ? ' on' : ' ready'}${albumAnim === x.id ? ' stick-in' : ''}" data-leg="${x.id}" aria-label="${esc(x.name)}: ${s ? 'apri' : 'attacca'}">${x.img ? `<img alt="" src="${x.img}">` : `<span>${x.emoji}</span>`}<b>${s ? esc(x.name) : '📌 Attacca'}</b></button>`;
+    }).join('') + '</div>';
+  const act = $('album-themes').querySelector('[data-theme="lg"]'); if (act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function stickLegend(id) {
+  if (!(game.legendaries || {})[id] || (game.legStuck || []).includes(id)) return;
+  game.legStuck = (game.legStuck || []).concat(id); saveGame();
+  albumTheme = 'lg'; albumAnim = id; openAlbum('lg'); endAlbumIntro();
+  buzz(25); sfx('reveal'); confetti(); toast('👑 Attaccata nell\'album!');
+}
 function gotoAlbumPage(tid) {
+  if (tid === 'lg') { albumTheme = 'lg'; renderAlbum(1); return; }
+  if (albumTheme === 'lg') { albumTheme = tid; renderAlbum(-1); return; }
   const a = STICKER_THEMES.findIndex((x) => x.id === albumTheme), b = STICKER_THEMES.findIndex((x) => x.id === tid);
   if (b < 0) return; albumTheme = tid; renderAlbum(b === a ? 0 : (b > a ? 1 : -1));
 }
@@ -2200,18 +2234,13 @@ function stickAll() {
 $('alb-page').addEventListener('click', (e) => { const b = e.target.closest('[data-stick]'); if (b) stickSticker(b.dataset.stick); });
 $('alb-tray').addEventListener('click', (e) => { const b = e.target.closest('[data-stick]'); if (b) stickSticker(b.dataset.stick); });
 $('alb-stick-all').onclick = stickAll;
-$('legendary-collection').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-leg],[data-card-view]'); if (!b) return;
-  const id = b.dataset.leg;
-  if (!id) { showCardDetail(b.dataset.cardView); return; }
-  if (!(game.legStuck || []).includes(id)) {
-    game.legStuck = (game.legStuck || []).concat(id); saveGame(); renderAlbum();
-    buzz(25); sfx('reveal'); confetti(); toast('👑 Leggendaria attaccata! Toccala per aprirla.');
-  } else showCardDetail('legend:' + id);
+$('alb-page').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-leg]'); if (!b) return;
+  if ((game.legStuck || []).includes(b.dataset.leg)) showCardDetail('legend:' + b.dataset.leg); else stickLegend(b.dataset.leg);
 });
 $('alb-open-pack').onclick = () => { $('dlg-album').close(); openPack(); };
-$('alb-prev').onclick = () => { const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i > 0) gotoAlbumPage(STICKER_THEMES[i - 1].id); };
-$('alb-next').onclick = () => { const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i < STICKER_THEMES.length - 1) gotoAlbumPage(STICKER_THEMES[i + 1].id); };
+$('alb-prev').onclick = () => { if (albumTheme === 'lg') { gotoAlbumPage(STICKER_THEMES[STICKER_THEMES.length - 1].id); return; } const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i > 0) gotoAlbumPage(STICKER_THEMES[i - 1].id); };
+$('alb-next').onclick = () => { const i = STICKER_THEMES.findIndex((x) => x.id === albumTheme); if (i < STICKER_THEMES.length - 1) gotoAlbumPage(STICKER_THEMES[i + 1].id); else gotoAlbumPage('lg'); };
 $('btn-open-album').onclick = () => openAlbum();
 $('album-mini').addEventListener('click', (e) => { const b = e.target.closest('[data-page]'); if (b) openAlbum(b.dataset.page); });
 (() => { /* sfoglia con il dito */
