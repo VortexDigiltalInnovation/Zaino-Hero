@@ -259,7 +259,7 @@ function renderMonthReward() {
     } else if (have > 0) {
       status.textContent = `Premio: «${monthReward.title}». Ne hai ${have}, ne servono ${need}.`;
     } else {
-      status.textContent = `Raccogli ${need} ticket → «${monthReward.title}» (dalla ruota o dalla camera).`;
+      status.textContent = `Raccogli ${need} ticket → «${monthReward.title}» (dalla slot o dalla camera).`;
     }
   }
   const btn = $('btn-redeem-tickets');
@@ -653,7 +653,7 @@ function awardXp(key, amount, label) {
 }
 /* Bustine: quante se ne ricevono per ogni cosa fatta. */
 /* Bustine (v52, più generose): metà zaino 1, zaino pronto 2, ogni 2 livelli 1, ogni traguardo 1 (non quelli dell'album e delle bustine),
-   regalo iniziale 3, ruota a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. */
+   regalo iniziale 3, slot a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. */
 const PACKS = { full: 2, half: 1, book: 0, level: 1, badge: 1, gift: 3 };
 const PACK_DAILY_CAP = 3, LEVEL_PACK_EVERY = 2;
 const PACK_SIZE = 3;
@@ -674,7 +674,7 @@ function mascotMessage() {
   const p = progress(state.day), name = profile.name, left = missingNames(state.day);
   const pick = (arr) => arr[(p.done * 7 + p.total + DAYS.indexOf(state.day)) % arr.length];
   if (!p.total) return `Niente da preparare per ${state.day}: riposo da eroe! 😎`;
-  if (p.pct === 100) return pick([`Missione compiuta, ${name}! Che squadra! 🎉`, 'Zaino pronto! Puoi essere fiero di te 🌟', 'Tutto fatto! Ora ti aspetta la ruota 🎡']);
+  if (p.pct === 100) return pick([`Missione compiuta, ${name}! Che squadra! 🎉`, 'Zaino pronto! Puoi essere fiero di te 🌟', 'Tutto fatto! Ora ti aspetta la slot 🎰']);
   if (!p.done) return pick([`Ciao ${name}! Quale cosa vuoi trovare per prima? 🔍`, `Ci sono ${p.total} cose da trovare. Da dove partiamo? 🚀`, 'Pronto per una missione veloce? Scegli tu come iniziare 💪']);
   if (left.length === 1) return `Ne manca solo una: ${left[0]}! Ci sei quasi 🏁`;
   return pick([`Che bravo! Ne restano ${left.length}. Ti va di cercare ${left[0]}? 👀`, `Stai andando forte! Ancora ${left.length} cose ⚡`, `Ottimo ritmo, ${name}! Vai come preferisci 😎`]);
@@ -1427,8 +1427,8 @@ const BADGES = [].concat(
     (n) => `${n} punti`, (n) => `Raccogli ${n} ⭐ in totale`, () => game.xp),
   tier('Lampo', 'spd', ['⚡', '⚡', '🏎️', '🚀'], [1, 3, 5, 10],
     (n) => (n === 1 ? 'Lampo' : `${n} lampi`), (n) => `Finisci la missione prima che scada la sfida (${n} ${plural(n, 'volta', 'volte')})`, () => game.speed),
-  tier('Ruota', 'whl', ['🎡', '🎰', '🎪', '🎠', '🎢'], [1, 5, 10, 20, 40],
-    (n) => (n === 1 ? 'Prima ruota' : `${n} giri`), (n) => `Gira la ruota ${n} ${plural(n, 'volta', 'volte')}`, () => Object.keys(rewards.draws).length),
+  tier('Slot', 'whl', ['🎰', '🍒', '🔔', '💎', '👑'], [1, 5, 10, 20, 40],
+    (n) => (n === 1 ? 'Prima slot' : `${n} giocate`), (n) => `Gioca alla slot ${n} ${plural(n, 'volta', 'volte')}`, () => Object.keys(rewards.draws).length),
   tier('Settimane', 'wk', ['🏆', '🏆', '🥇', '🌈'], [1, 2, 4, 8],
     (n) => (n === 1 ? 'Settimana perfetta' : `${n} settimane perfette`), (n) => `Da lunedì a venerdì tutti pronti (${n} ${plural(n, 'settimana', 'settimane')})`, perfectWeeks),
   tier('Album', 'stk', ['🎴', '🃏', '🎴', '🃏', '💠', '💠', '💎', '👑'], [10, 25, 50, 100, 150, 200, 300, STICKERS.length],
@@ -2841,14 +2841,14 @@ function renderProgress(celebrate) {
   const left = p.total - p.done, mb = $('btn-mission');
   mb.classList.toggle('hidden', !left);
   mb.textContent = p.done ? `▶ Continua la missione (${left} da trovare)` : `▶ Inizia la missione (${left} cose)`;
-  rewardButton.textContent = draw ? '🎟️ Rivedi il coupon' : '🎡 Gira la ruota';
+  rewardButton.textContent = draw ? '🎟️ Rivedi il coupon' : '🎰 Gioca alla slot';
   $('reward-status').textContent = prize
     ? `Oggi: ${prize.title} (coupon da mostrare a un adulto).`
-    : full ? 'Zaino completo! Puoi girare la ruota di oggi.'
-      : 'Completa lo zaino per girare la ruota.';
+    : full ? 'Zaino completo! Puoi giocare alla slot di oggi.'
+      : 'Completa lo zaino per giocare alla slot.';
   const rs2 = $('reward-status-2'); if (rs2) rs2.textContent = $('reward-status').textContent;
   const b2 = $('btn-open-wheel-2'), can = full || !!draw;
-  b2.disabled = !can; b2.textContent = draw ? '🎟️ Rivedi il coupon' : full ? '🎡 Gira la ruota' : '🔒 Completa lo zaino per girare';
+  b2.disabled = !can; b2.textContent = draw ? '🎟️ Rivedi il coupon' : full ? '🎰 Gioca alla slot' : '🔒 Completa lo zaino per giocare';
   $('ticket-n').textContent = String(rewards.tickets || 0);
   try { renderMonthReward(); } catch (e) {}
   return p;
@@ -2890,7 +2890,7 @@ function toggleItem(id, value) {
     awardXp(`${date}:full`, 50, 'Zaino pronto!'); awardPack(`${date}:pack`, PACKS.full);
     try {
       const nm = (profile && profile.name) || '';
-      showWow('🎒', nm ? `Zaino pronto, ${nm}!` : 'Zaino pronto!', 'Super! Ora puoi girare la ruota 🎡', 2800);
+      showWow('🎒', nm ? `Zaino pronto, ${nm}!` : 'Zaino pronto!', 'Super! Ora puoi giocare alla slot 🎰', 2800);
       confetti({ big: true });
       sparkleBurst(null, null, 20);
       const ring = $('ring');
@@ -2910,7 +2910,7 @@ function toggleItem(id, value) {
   }
 }
 
-/* ---------- ruota dei premi ---------- */
+/* ---------- slot dei premi ---------- */
 let activeWheelDate = null;
 let wheelBusy = false;
 const wheelDateLabel = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('it-IT', {
@@ -2918,7 +2918,7 @@ const wheelDateLabel = (date) => new Date(`${date}T12:00:00`).toLocaleDateString
 });
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const WHEEL_QUOTA = [['symbolic', 2], ['ticket', 1], ['sticker', 2], ['privilege', 2], ['experience', 1], ['physical', 1]];
-/* La ruota ha sempre 10 spicchi, scelti a caso dall'elenco in modo equilibrato fra i tipi. */
+/* La slot ha sempre 10 premi in gioco, scelti a caso dall'elenco in modo equilibrato fra i tipi. */
 function buildWheelLayout() {
   const list = prizeCatalog.list, pick = [];
   WHEEL_QUOTA.forEach(([t, n]) => shuffle(list.filter((p) => p.type === t && !pick.includes(p))).slice(0, n).forEach((p) => pick.push(p)));
@@ -2951,10 +2951,76 @@ const wheelShort = (p) => {
   if (w.length <= 4 && words[1]) w += ' ' + words[1];
   return `${TYPE_EMOJI[p.type] || '🎁'} ${w.slice(0, 12)}`;
 };
-function renderWheelLabels(offset = 0) {
-  const off = ((offset % 360) + 360) % 360;
-  $('wheel-labels').innerHTML = wheelSlices.map((prize, i) =>
-    (() => { const t = wheelShort(prize), sp = t.indexOf(' '); return `<span class="wheel-label" style="--angle:${i * 36}deg;--counter:${-(i * 36 + off)}deg"><i>${esc(t.slice(0, sp))}</i><b>${esc(t.slice(sp + 1))}</b></span>`; })()).join('');
+/* ---------- slot machine: 3 rulli, in ogni simbolo c'è un premio della giornata ----------
+   Il premio vinto è deciso prima (come per la ruota); i rulli si fermano tutti e tre su di lui. */
+const SM_REEL_LEN = [18, 26, 34];      // simboli per rullo durante la giocata
+const SM_REEL_SEC = [2.2, 3.0, 3.8];   // secondi prima che ogni rullo si fermi (da sinistra a destra)
+let smShown = [];                      // i 3 simboli visibili per rullo: [sopra, centro, sotto]
+let smTimers = [];
+const smRand = (not) => {
+  const pool = wheelSlices.filter((p) => !not || not.indexOf(p.id) === -1);
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : wheelSlices[0];
+};
+const smSymHtml = (p) => {
+  const t = wheelShort(p), sp = t.indexOf(' ');
+  return `<div class="sm-sym"><i>${esc(t.slice(0, sp))}</i><b>${esc(t.slice(sp + 1))}</b></div>`;
+};
+const smStrips = () => Array.from(document.querySelectorAll('#slot-machine .sm-strip'));
+/* Disegna i rulli fermi con i 3 simboli visibili in smShown. */
+function smRender() {
+  smStrips().forEach((strip, r) => {
+    strip.classList.remove('sm-blur');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    strip.innerHTML = (smShown[r] || []).map(smSymHtml).join('');
+  });
+}
+/* Rulli fermi con simboli a caso (prima della giocata). */
+function smIdle() {
+  smShown = [0, 1, 2].map(() => { const a = smRand(), b = smRand([a.id]), c = smRand([b.id]); return [a, b, c]; });
+  smRender();
+}
+/* Rulli fermi che mostrano il premio vinto sulla linea centrale di tutti e tre. */
+function smShowWin(win) {
+  smShown = [0, 1, 2].map(() => [smRand([win.id]), win, smRand([win.id])]);
+  smRender();
+}
+/* Giocata: ogni rullo scorre e si ferma sul premio, uno dopo l'altro. Chiama done() alla fine. */
+function smSpin(win, instant, done) {
+  smTimers.forEach(clearTimeout); smTimers = [];
+  const machine = $('slot-machine'), strips = smStrips();
+  if (instant || !machine || strips.length !== 3) { smShowWin(win); done(); return; }
+  const finalShown = [];
+  strips.forEach((strip, r) => {
+    const L = SM_REEL_LEN[r], w = L - 2;
+    const items = [];
+    for (let i = 0; i < L; i++) items.push(i < 3 && smShown[r] && smShown[r][i] ? smShown[r][i] : smRand(items.length ? [items[items.length - 1].id] : null));
+    items[w - 1] = smRand([win.id, items[w - 2].id]);
+    items[w] = win;
+    items[w + 1] = smRand([win.id]);
+    finalShown[r] = [items[w - 1], win, items[w + 1]];
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    strip.innerHTML = items.map(smSymHtml).join('');
+  });
+  machine.classList.add('sm-go');
+  void machine.offsetWidth;
+  strips.forEach((strip, r) => {
+    const L = SM_REEL_LEN[r], sec = SM_REEL_SEC[r];
+    strip.classList.add('sm-blur');
+    strip.style.transition = `transform ${sec}s cubic-bezier(.2,.8,.25,1.03)`;
+    strip.style.transform = `translateY(${-((L - 3) / L * 100).toFixed(4)}%)`;
+    smTimers.push(setTimeout(() => strip.classList.remove('sm-blur'), Math.max(0, sec * 1000 - 500)));
+    smTimers.push(setTimeout(() => { sfx('pop'); buzz(15); }, sec * 1000));
+  });
+  smTimers.push(setTimeout(() => {
+    smShown = finalShown;
+    smRender();
+    machine.classList.remove('sm-go');
+    machine.classList.add('sm-win');
+    smTimers.push(setTimeout(() => machine.classList.remove('sm-win'), 3200));
+    done();
+  }, SM_REEL_SEC[2] * 1000 + 350));
 }
 function showWheelCoupon(date, prize) {
   const isTicket = !!(prize && (prize.ticket || prize.type === 'ticket' || (prize.id && String(prize.id).indexOf('ticket') === 0)));
@@ -3002,7 +3068,7 @@ $('prize-fields').addEventListener('click', (e) => {
   }
   const del = e.target.closest('[data-del-prize]');
   if (del) {
-    if ($('prize-fields').querySelectorAll('[data-prow]').length <= MIN_PRIZES) { toast(`Servono almeno ${MIN_PRIZES} premi per riempire la ruota.`); return; }
+    if ($('prize-fields').querySelectorAll('[data-prow]').length <= MIN_PRIZES) { toast(`Servono almeno ${MIN_PRIZES} premi per riempire la slot.`); return; }
     del.closest('[data-prow]').remove();
   }
 });
@@ -3021,14 +3087,14 @@ $('prize-form').addEventListener('submit', (e) => {
   const next = cleanCatalog({ list });
   if (!store.set(KEYS.catalog, next)) return;
   prizeCatalog = next; wheelSlices = buildWheelLayout();
-  renderWheelLabels(); render(); $('dlg-prizes').close(); toast(`Premi salvati ✅ (${next.list.length})`);
+  smIdle(); render(); $('dlg-prizes').close(); toast(`Premi salvati ✅ (${next.list.length})`);
 });
 $('btn-reset-prizes').onclick = () => {
   if (!confirm('Ripristinare l\'elenco iniziale dei premi? I coupon già vinti restano invariati.')) return;
   const defaults = cleanCatalog(null);
   if (!store.set(KEYS.catalog, defaults)) return;
   prizeCatalog = defaults; wheelSlices = buildWheelLayout();
-  renderPrizeEditor(); renderWheelLabels(); render(); toast('Premi iniziali ripristinati ✅');
+  renderPrizeEditor(); smIdle(); render(); toast('Premi iniziali ripristinati ✅');
 };
 function openWheel() {
   if (wheelBusy) return;
@@ -3038,26 +3104,20 @@ function openWheel() {
   if (!draw && (!p.total || p.pct !== 100)) return;
   activeWheelDate = date;
   try { wheelSlices = layoutFor(date); } catch (e) { wheelSlices = buildWheelLayout(); }
-  const wheel = $('prize-wheel');
-  if (wheel) {
-    wheel.style.transition = 'none';
-    wheel.style.transform = 'rotate(0deg)';
-  }
+  smTimers.forEach(clearTimeout); smTimers = [];
+  const machine = $('slot-machine'); if (machine) machine.classList.remove('sm-go', 'sm-win');
   const rc = $('reward-coupon'); if (rc) rc.classList.add('hidden');
   const bc = $('btn-close-wheel'); if (bc) bc.classList.add('hidden');
   const tc = $('ticket-count'); if (tc) tc.textContent = `Ticket accumulati: ${rewards.tickets}.`;
   if (draw) {
     const prize = prizeFromDraw(draw);
-    const index = Math.max(0, wheelSlices.findIndex((item) => item.id === draw.prizeId));
-    const rot = (360 - index * 36) % 360;
-    if (wheel) wheel.style.transform = `rotate(${rot}deg)`;
-    try { renderWheelLabels(rot); } catch (e) {}
+    try { smShowWin(prize); } catch (e) {}
     showWheelCoupon(date, prize);
   } else {
-    try { renderWheelLabels(0); } catch (e) {}
+    try { smIdle(); } catch (e) {}
     const bs = $('btn-spin');
-    if (bs) { bs.disabled = false; bs.textContent = 'Fai girare la ruota'; bs.classList.remove('hidden'); }
-    const wm = $('wheel-message'); if (wm) wm.textContent = 'Un solo giro per questa giornata. Pronto?';
+    if (bs) { bs.disabled = false; bs.textContent = 'Tira la leva!'; bs.classList.remove('hidden'); }
+    const wm = $('wheel-message'); if (wm) wm.textContent = 'Una sola giocata per questa giornata. Pronto?';
   }
   const dlg = $('dlg-wheel');
   if (dlg) {
@@ -3098,7 +3158,7 @@ $('btn-spin').onclick = () => {
   const existing = rewards.draws[date];
   if (existing) { showWheelCoupon(date, prizeFromDraw(existing)); return; }
   const p = progress(state.day);
-  if (date !== targetDate(state.day).iso || !p.total || p.pct !== 100) { toast('Completa lo zaino del giorno per sbloccare la ruota.'); return; }
+  if (date !== targetDate(state.day).iso || !p.total || p.pct !== 100) { toast('Completa lo zaino del giorno per sbloccare la slot.'); return; }
   const index = Math.floor(Math.random() * wheelSlices.length);
   const prize = wheelSlices[index];
   const isTicket = !!(prize.ticket || prize.type === 'ticket' || (prize.id && String(prize.id).indexOf('ticket') === 0));
@@ -3116,30 +3176,23 @@ $('btn-spin').onclick = () => {
   }
   wheelBusy = true;
   const btnSpin = $('btn-spin');
-  if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'La ruota gira…'; }
+  if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'I rulli girano…'; }
   const wm = $('wheel-message'); if (wm) wm.textContent = 'Vediamo cosa hai vinto…';
-  const wheel = $('prize-wheel');
-  if (!wheel) { wheelBusy = false; showWheelCoupon(date, prize); render(); return; }
-  const finalRot = (360 - index * 36) % 360;
-  const stopAt = 360 * 5 + finalRot;
-  wheel.style.transition = 'none';
-  wheel.style.transform = 'rotate(0deg)';
-  renderWheelLabels(0);
-  void wheel.offsetWidth;
-  wheel.style.transition = '';
-  wheel.style.transform = `rotate(${stopAt}deg)`;
   const reducedMotion = calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  setTimeout(() => {
+  const lever = $('sm-lever');
+  if (lever && !reducedMotion) { lever.classList.add('pulling'); setTimeout(() => lever.classList.remove('pulling'), 650); }
+  sfx('pack'); buzz(30);
+  smSpin(prize, reducedMotion, () => {
     wheelBusy = false;
-    try { renderWheelLabels(finalRot); } catch (e) {}
     try { showWheelCoupon(date, Object.assign({}, prize, { ticket: isTicket })); } catch (e) {}
     try { render(); } catch (e) {}
+    try { sfx('win'); } catch (e) {}
     try { confetti({ big: true }); } catch (e) {}
     try { sparkleBurst(null, null, 16); } catch (e) {}
     try { showWow(isTicket ? '🎟️' : '🎁', prize.title, 'Mostra il coupon a un adulto', 2200); } catch (e) {}
     try { checkBadges(); } catch (e) {}
     try { speak(`Hai vinto: ${prize.title}.`); } catch (e) {}
-  }, reducedMotion ? 0 : 4300);
+  });
 };
 $('list').addEventListener('change', (e) => {
   if (e.target.dataset.mid) toggleItem(e.target.dataset.mid, e.target.checked);
@@ -5581,7 +5634,7 @@ $('file-import').onchange = async (e) => {
   if (d.isbnCache && typeof d.isbnCache === 'object') { const c = store.get(ISBN_CACHE, {}) || {}; Object.keys(d.isbnCache).slice(-80).forEach((k) => { const v = d.isbnCache[k]; if (/^97[89]\d{10}$/.test(k) && v && typeof v.title === 'string') c[k] = { title: v.title.slice(0, 120), authors: String(v.authors || '').slice(0, 120), hint: String(v.hint || '').slice(0, 300), coverUrl: '' }; }); store.set(ISBN_CACHE, c, true); }
   prizeCatalog = cleanCatalog(store.get(GLOBAL_KEYS.catalog, {}));
   loadKidData(); state.edit = false;
-  renderWheelLabels(); render(); toast('Copia ripristinata ✅');
+  smIdle(); render(); toast('Copia ripristinata ✅');
 };
 
 /* ---------- rete, installazione, service worker ---------- */
@@ -5868,7 +5921,7 @@ const GUIDE_FEATURES = [
   ['🎒', 'Zaino', 'la «Missione»: trovi una cosa alla volta e guadagni ⭐ punti e livelli.'],
   ['📚', 'Materie', 'i libri e i quaderni di ogni materia, sempre in ordine.'],
   ['📷', 'Scansiona', 'inquadra copertina o codice a barre: il libro si aggiunge da solo.'],
-  ['🏅', 'Premi', 'figurine da collezionare nell’album e ruota dei premi.'],
+  ['🏅', 'Premi', 'figurine da collezionare nell’album e slot dei premi.'],
   ['🤖', 'Assistente', 'chiedi «cosa porto domani?» scrivendo o parlando.'],
   ['⚙️', 'Altro', 'zona genitori: copie di sicurezza, voce e aggiornamenti.']
 ];
@@ -5982,9 +6035,9 @@ const GS = {
     bubble: () => 'Quasi finito! Questa parte è per i genitori: i premi per chi prepara bene lo zaino.',
     body: () => `<ul class="wl-list guide-feat">
         <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 3 al giorno).</div></li>
-        <li><span aria-hidden="true">🎡</span><div>Con lo zaino al 100% si gira la <b>ruota dei premi</b>: premi simbolici, privilegi e qualche premio vero.</div></li>
+        <li><span aria-hidden="true">🎰</span><div>Con lo zaino al 100% si gioca alla <b>slot dei premi</b>: premi simbolici, privilegi e qualche premio vero.</div></li>
         <li><span aria-hidden="true">👨‍👩‍👧</span><div><b>Genitori:</b> i premi li decidete voi. Potete cambiarli o aggiungerne quando volete.</div></li></ul>
-      <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi della ruota</button>
+      <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi della slot</button>
       <label class="row gap small auto-add"><input type="checkbox" id="g-calm" ${calm ? 'checked' : ''}> <span>🌿 Modalità calma: meno animazioni, niente vibrazioni</span></label>
       <p class="muted small">💾 Ricordate la copia di sicurezza: in ⚙️ Altro → Zona genitori (tenete premuto 1,5 secondi) c’è «Salva copia dei dati».</p>`
   },
@@ -6190,7 +6243,7 @@ function bootApp() {
   try { lockParent(); } catch (e) { console.warn(e); }
   try { setCalm(calm); } catch (e) { console.warn(e); }
   try { ensureFixed(); } catch (e) { console.warn(e); }
-  try { renderWheelLabels(); } catch (e) { console.warn(e); }
+  try { smIdle(); } catch (e) { console.warn(e); }
   try { setMuted(muted); } catch (e) { console.warn(e); }
   try { netStatus(); } catch (e) { console.warn(e); }
   try { render(); } catch (e) {

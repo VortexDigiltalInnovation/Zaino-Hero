@@ -1,0 +1,6 @@
+Zaino Hero v87
+- La ruota dei premi e' stata sostituita da una slot machine a 3 rulli.
+- Si tira la leva (o si preme il pulsante): i rulli girano e si fermano uno dopo l'altro, tutti e tre sul premio vinto.
+- Il premio, il coupon, i ticket, le bustine e il limite di una giocata al giorno funzionano come prima.
+- I premi si scelgono ancora da "Premi della slot (adulti)": ogni giorno ci sono 10 premi in gioco.
+- Con "riduci animazioni" i rulli si fermano subito sul premio.
