@@ -1101,7 +1101,7 @@ img{image-rendering:auto;-webkit-font-smoothing:antialiased}
 @media (prefers-reduced-motion:reduce){.re .cf-art::before,.rl .cf-art::before{animation:none}}
 
 /* v41 — illustrazioni originali delle figurine */
-.cf-img{position:relative;width:62cqw;height:auto;margin-top:-3cqw;image-rendering:-webkit-optimize-contrast;image-rendering:auto;-ms-interpolation-mode:bicubic;filter:drop-shadow(0 0 .9cqw #fff8) drop-shadow(0 0 .9cqw #fff6) drop-shadow(0 2.8cqw 1.8cqw #0008);object-fit:contain}
+.cf-img{position:relative;width:58cqw;height:auto;margin-top:-4cqw;filter:drop-shadow(0 0 .7cqw #fff) drop-shadow(0 0 .7cqw #fff) drop-shadow(0 2.6cqw 1.6cqw #0007)}
 @container (max-width:54px){.cf-img{margin-top:0;width:64cqw}}
 
 /* v48 — lo stile dell'album segue il personaggio: colori, copertina e pagine */
