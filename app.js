@@ -2107,7 +2107,6 @@ const ZH_ART4 = (() => {
 Object.assign(ZH_ANIMALS, ZH_ART4);
 try { window.ZH_ANIMALS = ZH_ANIMALS; } catch (e) {}
 /* Faccia della figurina: bordo bianco, finestra colorata col tema, soggetto con contorno, nome in basso. */
-/* Faccia della figurina: bordo bianco, finestra colorata col tema, soggetto con contorno, nome in basso. */
 function cardFace(s, tag) {
   return `<span class="cface"><span class="cf-in"><span class="cf-art sc-${s.theme}"><span class="cf-scene"></span><span class="cf-rays"></span><span class="cf-sh"></span>${ZH_ANIMALS[s.id] ? `<img class="cf-img" alt="" src="${ZH_ANIMALS[s.id]}">` : `<span class="cf-em" aria-hidden="true">${s.emoji}</span>`}</span><span class="cf-name">${esc(s.name)}</span></span><span class="cf-num">${s.num}</span>${RARITY_STARS[s.rarity] ? `<span class="cf-star" aria-hidden="true">${RARITY_STARS[s.rarity]}</span>` : ''}${tag ? `<span class="cf-tag">${tag}</span>` : ''}</span>`;
 }
@@ -2343,7 +2342,7 @@ function openMission() {
   if (!left.length) { toast('Lo zaino è già pronto! 🎉'); return; }
   mission.queue = left.slice(); mission.cur = left[0]; stopMissionTimer();
   renderMission(); openDialog($('dlg-mission'));
-  /* Missione segreta: più rara. Prima del giorno ~32%, poi ~18%. */
+  /* Missione segreta: stato in game (sincronizzato). Prima del giorno garantita, poi 60%. */
   mission.secretShown = false;
   maybeShowSecretMission(450);
 }
@@ -2352,8 +2351,7 @@ function maybeShowSecretMission(delay) {
   const today = isoDate(new Date());
   if (game.secretDay !== today) { game.secretDay = today; game.secretMiss = 0; }
   const miss = game.secretMiss || 0;
-  const chance = miss === 0 ? 0.32 : 0.18;
-  if (Math.random() < chance) {
+  if (miss === 0 || Math.random() < 0.6) {
     showSecretMission(delay);
     game.secretMiss = 0;
   } else {
