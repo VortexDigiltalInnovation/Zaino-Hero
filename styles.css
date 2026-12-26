@@ -1915,3 +1915,14 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .dlg-secret .secret-todo{border-color:#d7b65c;background:#fbbf2418}
 .dlg-secret .secret-done{border-color:#5fbf7a;background:#5fbf7a18}
 .dlg-secret .secret-how{margin:2px 0 0;color:var(--mut)}
+
+/* v4: home compatta, contrasto, intestazione */
+#btn-mission,.splash-go,.guide-next,dialog .btn-primary,.btn-gold{background:#ffd166!important;color:#201400!important;text-shadow:none}
+.brand p{white-space:normal;line-height:1.2}#net.pill-ok{display:none}#btn-install{font-size:0;padding:8px}#btn-install::after{content:'Installa';font-size:.75rem}
+.hero.compact{padding:10px}.ring{width:64px;height:64px}.ring-in{width:50px;height:50px}.ring-in .pct{font-size:.95rem}
+.mascot,#strip,.today-line{display:none}.day-nav{padding:6px}.hero-cta{margin-top:8px}#btn-mission{margin-top:0}
+[class*=snow]{opacity:.25;z-index:0!important}
+
+.chest{display:flex;justify-content:center;padding:12px}.chest .lid{transform-origin:20px 62px;transition:transform .5s}.chest.open .lid{transform:rotate(-28deg)}
+.chest.shake svg{animation:scrolla .25s linear infinite}@keyframes scrolla{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.chest{padding-top:36px}.chest svg{overflow:visible}

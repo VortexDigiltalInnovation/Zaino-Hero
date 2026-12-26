@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zaino Hero Natale">
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -81,10 +81,10 @@
       </div>
       <div id="reward-area" class="reward-area" aria-live="polite">
         <p id="reward-status" class="muted small"></p>
-        <button class="btn btn-gold hidden" id="btn-open-wheel" type="button">🎰 Gioca alla slot</button>
+        <button class="btn btn-gold hidden" id="btn-open-wheel" type="button">🎰 Apri lo scrigno</button>
       </div>
       <details class="hero-more">
-        <summary>⭐ Punti e settimana</summary>
+        <summary>Punti e settimana</summary>
         <div id="week-dots" class="week-dots" aria-label="Zaini pronti questa settimana"></div>
         <div class="xpbar" aria-hidden="true"><i class="xp-fill"></i></div>
         <p class="xp-text muted small"></p>
@@ -153,7 +153,7 @@
 
   <!-- ===== Scheda: Premi ===== tre blocchi chiari -->
   <div data-panel="premi" class="panel hidden">
-    <header class="panel-head"><h2>🏅 Premi</h2><p class="muted small">Tre cose separate: oggi · bustine · ticket</p></header>
+    <header class="panel-head"><h2>🏅 Premi</h2><p class="muted small">Scrigno, figurine e premio dei genitori</p></header>
 
     <!-- 1. OGGI: slot / coupon -->
     <section class="card prize-block stack" id="block-oggi">
@@ -161,11 +161,11 @@
         <span class="prize-block-n" aria-hidden="true">1</span>
         <div>
           <h3>Oggi</h3>
-          <p id="reward-status-2" class="muted small">Completa lo zaino per giocare alla slot.</p>
+          <p id="reward-status-2" class="muted small">Completa lo zaino per giocare allo scrigno.</p>
         </div>
       </div>
-      <button class="btn btn-gold btn-xl" id="btn-open-wheel-2" type="button">🎰 Gioca alla slot</button>
-      <button class="btn btn-soft btn-sm" id="btn-manage-prizes" type="button">🎁 Premi della slot (adulti)</button>
+      <button class="btn btn-gold btn-xl" id="btn-open-wheel-2" type="button">🎰 Apri lo scrigno</button>
+      <button class="btn btn-soft btn-sm" id="btn-manage-prizes" type="button">🎁 Premi dello scrigno (adulti)</button>
     </section>
 
     <!-- 2. BUSTINE: apri / album -->
@@ -192,8 +192,8 @@
       <div class="prize-block-h">
         <span class="prize-block-n" aria-hidden="true">3</span>
         <div class="grow">
-          <h3>Ticket</h3>
-          <p id="month-reward-status" class="muted small">Indipendenti dalla slot di oggi.</p>
+          <h3>Premio dei genitori</h3>
+          <p id="month-reward-status" class="muted small">Indipendenti dallo scrigno di oggi.</p>
         </div>
         <div class="tickets month-progress" aria-label="Progresso ticket">
           <span id="month-ticket-have">0</span><span class="small muted">/</span><span id="month-ticket-need">5</span>
@@ -204,14 +204,14 @@
       <p class="muted small center"><span class="tickets-n" id="ticket-n">0</span> ticket in totale</p>
     </section>
 
-    <section class="card stack" id="acc-badges">
+    <details class="card stack" id="acc-badges">
       <div class="row between wrapflex">
-        <h3>🏅 Traguardi</h3>
+        <summary><h3>🏅 Traguardi</h3></summary>
         <span id="badge-count" class="muted small"></span>
       </div>
       <div id="badge-grid" class="badge-grid"></div>
       <button class="link strong" id="btn-badges-all" type="button">Mostra tutti i traguardi</button>
-    </section>
+    </details>
 
     <details class="card acc" id="acc-history">
       <summary><h3 id="history-title">📅 Progressi</h3><span id="stats-summary" class="muted small" aria-live="polite"></span></summary>
@@ -327,7 +327,7 @@
       <label class="field"><span class="small muted">Nome del premio</span>
         <input id="set-ticket-prize" type="text" maxlength="80" placeholder="Es. Serata pizza" autocomplete="off">
       </label>
-      <p class="muted small">I ticket si guadagnano dalla slot e dalle missioni camera.</p>
+      <p class="muted small">I ticket si guadagnano dallo scrigno e dalle missioni camera.</p>
     </div></details>
     <details class="card acc hidden"><summary><h3>Modalità semplice</h3></summary><div class="stack acc-body">
       <label class="row gap small auto-add"><input type="checkbox" id="simple-mode"> <span>Modalità semplice</span></label>
@@ -484,7 +484,7 @@
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-<!-- Slot machine dei premi -->
+<!-- Scrigno dei premi -->
 <dialog id="dlg-month-reward" aria-labelledby="month-reward-title">
   <div class="dlg-in stack center coupon-big">
     <div class="row between" style="width:100%"><h3 id="month-reward-title">🎟️ Premio ticket</h3><button class="btn btn-icon" data-close aria-label="Chiudi">✕</button></div>
@@ -510,31 +510,21 @@
 <dialog id="dlg-wheel" aria-labelledby="wheel-title">
   <div class="dlg-in stack wheel-dialog">
     <div class="row between">
-      <h3 id="wheel-title">🎰 Slot dello zaino</h3>
+      <h3 id="wheel-title">🎰 Scrigno dello zaino</h3>
       <button class="btn btn-icon" data-close aria-label="Chiudi">✕</button>
     </div>
     <p class="muted small">Una sola giocata per giornata di scuola. Mostra il coupon a un adulto.</p>
-    <div class="sm-wrap" aria-label="Slot machine dei premi">
-      <div id="slot-machine" class="sm">
-        <div class="sm-top"><span class="sm-hub" aria-hidden="true"></span><b>JACKPOT</b><span class="sm-hub" aria-hidden="true"></span></div>
-        <div class="sm-window" aria-hidden="true">
-          <div class="sm-reel"><div class="sm-strip"></div></div>
-          <div class="sm-reel"><div class="sm-strip"></div></div>
-          <div class="sm-reel"><div class="sm-strip"></div></div>
-          <span class="sm-line"></span>
-        </div>
-        <div class="sm-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="sm-lever" id="sm-lever" aria-hidden="true"><span class="sm-stick"></span><span class="sm-knob"></span></div>
+    <div class="sm-wrap" aria-label="Scrigno dei premi">
+      <div id="slot-machine" class="chest"><svg viewBox="0 0 160 130" width="180" aria-hidden="true"><g class="lid"><path d="M20 62V48q0-28 60-28t60 28v14z" fill="#a9642c" stroke="#ffd166" stroke-width="5"/></g><path d="M20 62h120v56H20z" fill="#8a4b1f" stroke="#ffd166" stroke-width="5"/><rect x="68" y="56" width="24" height="28" rx="5" fill="#ffd166"/></svg></div>
     </div>
-    <p id="wheel-message" class="small center" role="status" aria-live="polite">Pronto? Tira la leva!</p>
+    <p id="wheel-message" class="small center" role="status" aria-live="polite">Pronto? Apri lo scrigno!</p>
     <section id="reward-coupon" class="reward-coupon coupon-big hidden" aria-live="polite">
       <p class="coupon-adult-label">Da mostrare a un adulto</p>
       <strong id="coupon-prize" class="coupon-big-prize"></strong>
       <span id="coupon-detail" class="muted"></span>
       <span id="coupon-date" class="code"></span>
     </section>
-    <button class="btn btn-primary" id="btn-spin" type="button">Tira la leva!</button>
+    <button class="btn btn-primary" id="btn-spin" type="button">Apri lo scrigno!</button>
     <button class="btn btn-soft hidden" id="btn-close-wheel" data-close type="button">Chiudi</button>
     <p id="ticket-count" class="muted small center"></p>
   </div>
@@ -854,9 +844,11 @@
 
 <datalist id="subject-list"></datalist>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script>window.APP_VERSION = window.APP_VERSION || '2';</script>
+<script>window.APP_VERSION = window.APP_VERSION || '5';</script>
 <script src="version.js"></script>
-<script src="app.js?v=87"></script>
+<script src="figurine-dati.js"></script>
+<script src="app.js?v=5"></script>
+<script src="ui.js"></script>
 <script src="art-natale.js" defer></script>
 </body>
 </html>

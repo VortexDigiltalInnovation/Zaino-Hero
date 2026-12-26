@@ -237,7 +237,7 @@ let monthReward = loadMonthReward();
 function saveMonthReward() {
   store.set(GLOBAL_KEYS.monthReward, monthReward, true);
 }
-try { saveMonthReward(); } catch (e) {}
+try { saveMonthReward(); } catch (e) { console.warn('[zaino]', e); }
 function renderMonthReward() {
   const have = (rewards && rewards.tickets) || 0;
   const need = Math.max(1, monthReward.goal || DEFAULT_MONTH_REWARD.goal);
@@ -259,7 +259,7 @@ function renderMonthReward() {
     } else if (have > 0) {
       status.textContent = `Premio: «${monthReward.title}». Ne hai ${have}, ne servono ${need}.`;
     } else {
-      status.textContent = `Raccogli ${need} ticket → «${monthReward.title}» (dalla slot o dalla camera).`;
+      status.textContent = `Raccogli ${need} ticket → «${monthReward.title}» (dallo scrigno o dalla camera).`;
     }
   }
   const btn = $('btn-redeem-tickets');
@@ -293,9 +293,9 @@ function confirmRedeemTickets() {
   const next = Object.assign({}, rewards, { tickets: have - need });
   if (!store.set(KEYS.rewards, next)) return;
   rewards = next;
-  try { $('dlg-month-reward').close(); } catch (e) {}
+  try { $('dlg-month-reward').close(); } catch (e) { console.warn('[zaino]', e); }
   renderMonthReward();
-  try { render(); } catch (e) {}
+  try { render(); } catch (e) { console.warn('[zaino]', e); }
   try {
     showWow('🎟️', monthReward.title, `−${need} ticket · Mostra a un adulto!`, 3000);
     confetti({ big: true });
@@ -303,7 +303,7 @@ function confirmRedeemTickets() {
     buzz([60, 40, 60, 40, 100]);
     if (typeof Music !== 'undefined' && Music.jingle) Music.jingle();
     speak(`Premio: ${monthReward.title}. Bravo!`);
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   toast(`🎟️ −${need} ticket · ${monthReward.title}`);
 }
 function cleanGame(raw) {
@@ -556,7 +556,7 @@ function levelInfo(xp) {
 const saveGame = () => store.set(KEYS.game, game);
 /* Tema sempre legato al personaggio (selezione separata rimossa) */
 let splitTheme = false;
-try { store.set('zaino_split', false, true); } catch (e) {}
+try { store.set('zaino_split', false, true); } catch (e) { console.warn('[zaino]', e); }
 /* Modalità calma: niente animazioni né vibrazioni (utile se gli effetti distraggono o stancano). */
 let calm = store.get('zaino_calm', null);
 if (calm === null) calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -577,7 +577,7 @@ function setCalm(v) {
   document.documentElement.classList.toggle('calm', calm);
   const cm = $('calm-mode'); if (cm) cm.checked = calm;
 }
-try { const cm = $('calm-mode'); if (cm) cm.onchange = () => setCalm(cm.checked); } catch (e) {}
+try { const cm = $('calm-mode'); if (cm) cm.onchange = () => setCalm(cm.checked); } catch (e) { console.warn('[zaino]', e); }
 
 /* Modalità: completa (adulti) = default. Semplice = opzionale per il bambino. */
 let simpleMode = store.get('zaino_simple', false) === true;
@@ -590,12 +590,12 @@ function setSimpleMode(v) {
     const cur = document.querySelector('.tabbtn[aria-current="page"]');
     const tab = cur && cur.dataset.tab;
     if (simpleMode && tab && !['zaino', 'premi', 'altro'].includes(tab)) showTab('zaino');
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   try {
     toast(simpleMode
       ? 'Modalità semplice attiva: solo Zaino, Premi e Altro'
       : 'Modalità completa: tutte le schede visibili');
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
 }
 try {
   const sm = $('simple-mode');
@@ -653,7 +653,7 @@ function awardXp(key, amount, label) {
 }
 /* Bustine: quante se ne ricevono per ogni cosa fatta. */
 /* Bustine (v52, più generose): metà zaino 1, zaino pronto 2, ogni 2 livelli 1, ogni traguardo 1 (non quelli dell'album e delle bustine),
-   regalo iniziale 3, slot a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. */
+   regalo iniziale 3, scrigno a parte. Ogni bustina ha 3 figurine. Non più di 3 bustine al giorno: le altre arrivano nei giorni dopo. */
 const PACKS = { full: 2, half: 1, book: 0, level: 1, badge: 1, gift: 3 };
 const PACK_DAILY_CAP = 3, LEVEL_PACK_EVERY = 2;
 const PACK_SIZE = 3;
@@ -674,7 +674,7 @@ function mascotMessage() {
   const p = progress(state.day), name = profile.name, left = missingNames(state.day);
   const pick = (arr) => arr[(p.done * 7 + p.total + DAYS.indexOf(state.day)) % arr.length];
   if (!p.total) return `Niente da preparare per ${state.day}: riposo da eroe! 😎`;
-  if (p.pct === 100) return pick([`Missione compiuta, ${name}! Che squadra! 🎉`, 'Zaino pronto! Puoi essere fiero di te 🌟', 'Tutto fatto! Ora ti aspetta la slot 🎰']);
+  if (p.pct === 100) return pick([`Missione compiuta, ${name}! Che squadra! 🎉`, 'Zaino pronto! Puoi essere fiero di te 🌟', 'Tutto fatto! Ora ti aspetta lo scrigno 🎰']);
   if (!p.done) return pick([`Ciao ${name}! Quale cosa vuoi trovare per prima? 🔍`, `Ci sono ${p.total} cose da trovare. Da dove partiamo? 🚀`, 'Pronto per una missione veloce? Scegli tu come iniziare 💪']);
   if (left.length === 1) return `Ne manca solo una: ${left[0]}! Ci sei quasi 🏁`;
   return pick([`Che bravo! Ne restano ${left.length}. Ti va di cercare ${left[0]}? 👀`, `Stai andando forte! Ancora ${left.length} cose ⚡`, `Ottimo ritmo, ${name}! Vai come preferisci 😎`]);
@@ -748,7 +748,7 @@ const SECRET_MISSIONS = [
 
 const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /* v29: ogni figurina ha il suo nome e una frase divertente legata al soggetto */
-const STICKER_INFO = {"an01":["Cane","Ha un solo vocabolo: «Fuori?!». E lo dice ogni dieci minuti."],"an02":["Gatto","Ti ignora per ore, poi si siede proprio sul quaderno che stai usando."],"an03":["Topolino","Cerca il formaggio da una settimana. Ha scritto un reclamo, ma in miniatura."],"an04":["Criceto","Corre tutta la notte sulla ruota e al mattino è ancora nello stesso posto. Come i compiti."],"an05":["Coniglio","Il suo segreto per saltare così in alto? Ha le molle. Anche nelle orecchie."],"an06":["Volpe","Così furba che ha già finito i compiti. Anche quelli degli altri."],"an07":["Orso","Dorme tutto l'inverno e poi si lamenta perché ha fame."],"an08":["Panda","Mangia bambù tutto il giorno e lo chiama «dieta leggera»."],"an09":["Koala","Dorme quasi tutto il giorno. Le ore rimaste le passa a riposarsi."],"an10":["Tigre","Ha le strisce perché il pigiama a righe era in saldo."],"an11":["Leone","Ruggisce e tutta la savana tace. Con la maestra funzionerà? Mai provato."],"an12":["Mucca","Fa il latte da sola. Il cioccolato lo devi aggiungere tu."],"an13":["Maialino","Dice che il fango è una crema di bellezza. Costa meno di quella della mamma."],"an14":["Rana","Aspetta ancora un bacio per diventare principe. Intanto mangia zanzare."],"an15":["Scimmia","Salta dappertutto e sbuccia banane. Non è mai scivolata: sono sempre gli altri."],"an16":["Gallina","Sveglia alle cinque ogni mattina e nessuno la ringrazia. Almeno lascia un uovo."],"an17":["Pinguino","Va sempre in smoking, anche per pescare. Eleganza polare!"],"an18":["Uccellino","Canta benissimo, ma solo quando tu vuoi dormire."],"an19":["Unicorno","Non esiste, ma ha un fan club enorme. Invidiabile."],"an20":["Tartaruga","Ha lo zaino in spalla da quando è nata e non si è mai lamentata."],"an21":["Polpo","Con otto braccia scrive, disegna e fa i compiti insieme. Poi non trova la penna."],"an22":["Farfalla","Era un bruco pigrissimo. Poi ha cambiato look ed è diventata una star."],"an23":["Coccinella","Ha i puntini sulla schiena. Sono i voti di matematica, tutti in rosso."],"an24":["Delfino","Fa ridere tutti e salta nei cerchi. Che lavoro invidiabile."],"an25":["Cavallo","Mangia fieno e galoppa. Ingredienti pochi, cavalli vapore tanti."],"an26":["Zebra","Bianca con le righe nere o nera con le righe bianche? Lei non lo dice."],"an27":["Giraffa","Col collo così lungo sa sempre cosa c'è sull'ultimo scaffale."],"an28":["Elefante","Non dimentica mai niente. Nemmeno chi non gli ha restituito la matita."],"an29":["Ippopotamo","Ha la bocca enorme e il nome impossibile da scrivere. Perfetto per i dettati."],"an30":["Canguro","Ha la tasca per la merenda. Uno zaino incorporato!"],"an31":["Riccio","Quando si arrabbia diventa un puntaspilli. Meglio non fargli il solletico."],"an32":["Gufo","Sta sveglio di notte e a scuola dorme. Ma sa tutto, giura."],"an33":["Pappagallo","Ripete tutto quello che dici. Soprattutto le cose che non dovevi dire."],"an34":["Fenicottero","Sta su una gamba sola per risparmiare l'altra. Furbo!"],"an35":["Scoiattolo","Nasconde le ghiande e poi non ricorda dove. Come tu con le chiavi di casa."],"an36":["Ape","Lavora tutto il giorno per un cucchiaino di miele. Chiamate il sindacato!"],"sp01":["Razzo","Va a migliaia di km all'ora, ma tu al mattino arrivi lo stesso in ritardo."],"sp02":["Disco volante","Parcheggia sempre in doppia fila sopra i campi. Nessuna multa: è troppo veloce."],"sp03":["Terra","L'unico pianeta con la pizza. Già solo per questo è il migliore."],"sp04":["Luna","Fa il giro della Terra in un mese. Mai una volta in ritardo."],"sp05":["Stella","Brilla da milioni di anni senza chiedere la paghetta."],"sp06":["Stella lucente","Ha preso una stellina sul quaderno e ora si crede una supernova."],"sp07":["Cometa","Ha una coda lunghissima e passa ogni tanto. Come lo zio simpatico."],"sp08":["Luna piena","Il formaggio non c'entra, ma i lupi la guardano con una certa fame."],"sp09":["Astronauta","Nello spazio le merendine volano via. Il vero pericolo è restare senza spuntino."],"sp10":["Alieno","Ha attraversato la galassia per scoprire che qui il wifi è lento."],"sp11":["Sole","Si alza prestissimo ogni giorno e non ha mai fatto un pisolino."],"sp12":["Telescopio","Vede le stelle a milioni di km, ma non il calzino sotto il letto."],"sp13":["Satellite","Gira sopra la nostra testa tutto il giorno. Serve anche al navigatore del papà."],"sp14":["Via Lattea","La nostra galassia: tantissime stelle e zero latte. Peccato per i cereali."],"sp15":["Stella cadente","Esprimi un desiderio, ma sbrigati: ha una fretta pazzesca."],"sp16":["Luna misteriosa","Ha la faccia scura e il sorrisetto. Sta sicuramente preparando uno scherzo."],"sp17":["Saturno","Ha un enorme hula hoop che gira da miliardi di anni. Che resistenza!"],"sp18":["Luna crescente","Sorride come uno spicchio di melone, ma non si mangia."],"sp19":["Luna calante","È la luna che va a nanna: sbadiglia con la bocca a spicchio."],"sp20":["Luna nuova","Non si vede per niente. È in modalità invisibile, come il calzino spaiato."],"sp21":["Primo quarto","Mezza luce e mezza ombra. Come la tua camera quando ordini solo da una parte."],"sp22":["Ultimo quarto","Una metà brilla e l'altra no. Come il gelato quando ne hai già mangiato metà."],"sp23":["Cadetto spaziale","Non si toglie mai il casco. Dice che così non si scompiglia i capelli."],"sp24":["Stelle che girano","Ha fatto troppe giostre spaziali e ora vede le stelline intorno alla testa."],"sg01":["Pallone","Lo prendono a calci tutto il giorno e continua a rotolare felice. Che pazienza."],"sg02":["Basket","Segna sempre a canestro, tranne in cortile: lì finisce sul tetto del vicino."],"sg03":["Football americano","Ha la forma di una noce gigante. Rimbalza a caso solo per farti ridere."],"sg04":["Baseball","Il lanciatore la tira, il battitore la manca, l'arbitro urla. E si ripete per ore."],"sg05":["Tennis","La colpiscono da una parte, poi dall'altra. La pallina non ha mai una pausa."],"sg06":["Pallavolo","Va toccata senza farla cadere. Come una patata bollente."],"sg07":["Rugby","Pallone ovale e un mucchio di giocatori sopra. Una mischia di abbracci!"],"sg08":["Biliardo","La palla otto ha sempre ragione: se la manchi, ti guarda male."],"sg09":["Ping pong","La pallina più scappa-via del mondo. Quando la perdi, è sempre sotto il divano."],"sg10":["Badminton","Il volano non cade mai… e quando cade, ritrovarlo è un'avventura."],"sg11":["Guantoni","Due cuscinoni da pugilato. Con questi si fanno gli abbracci più forti."],"sg12":["Coppa","Pesa tantissimo e serve solo a prendere polvere. Però è bellissima!"],"sg13":["Medaglia d'oro","Il segreto per vincerla? Arrivare primi. Incredibile, eh?"],"sg14":["Medaglia","Anche solo partecipare vale qualcosa: almeno un panino dopo la gara."],"sg15":["Ciclista","Pedala, pedala, pedala… e davanti c'è sempre una salita. Sempre."],"sg16":["Nuotatore","Beve mezza piscina e poi dice: «Sono in forma»."],"sg17":["Pattini da ghiaccio","Ci si sta su una lama sottilissima. Restare in piedi è già un numero di magia."],"sg18":["Sci","Si scende in un minuto e si risale in mezz'ora in seggiovia. Che affare."],"sg19":["Hockey","Si colpisce un disco con un bastone. Il disco non si offende mai."],"sg20":["Cricket","Partite di giorni e giorni. Per fortuna c'è la merenda del tè."],"sg21":["Golf","Si colpisce una pallina e poi si cammina mezz'ora per ritrovarla."],"sg22":["Tiro con l'arco","Se centra il bersaglio fa «tac». Se lo manca fa «oops»."],"sg23":["Skateboard","Quattro rotelle e ginocchia sempre graffiate. Ogni livido è una medaglia."],"sg24":["Ginnasta","Fa la ruota senza essere un pavone. Impressionante."],"sg25":["Surfista","Sta in piedi su una tavola sopra l'acqua che si muove. Lo sa che il mare è bagnato?"],"sg26":["Arrampicatore","Sale la parete a mani nude perché le scale erano troppo facili."],"sg27":["Pallamano","Qui si tira con le mani e si segna con le mani. I piedi fanno gli spettatori."],"sg28":["Porta","Il portiere la difende come il frigorifero di notte: nessuno passa."],"ci01":["Mela","Una al giorno toglie il medico di torno. Il dottore però non è d'accordo."],"ci02":["Banana","La buccia scivolosa dei cartoni funziona anche davvero. Attento!"],"ci03":["Uva","Arriva in grappoli perché da sola si sente sola."],"ci04":["Fragola","È l'unico frutto con i semini fuori. Un po' vanitosa, vero?"],"ci05":["Anguria","Sputare i semi è un'arte: vince chi arriva più lontano. In giardino, però."],"ci06":["Pizza","È rotonda, la tagliano a triangoli e la scatola è quadrata. La geometria la adora."],"ci07":["Hamburger","Un panino con tanti piani. Un grattacielo che mangi in tre morsi."],"ci08":["Hot dog","Il cane non c'entra. Ma il nome fa sempre ridere."],"ci09":["Patatine fritte","Finiscono subito, ma l'ultima è sempre quella che era nascosta sotto il tavolo."],"ci10":["Gelato","Ha una gran fretta di sciogliersi. Tu hai più fretta di mangiarlo."],"ci11":["Ciambella","Ha il buco in mezzo: l'unico dolce al mondo con la finestra."],"ci12":["Biscotto","Nel latte diventa un tuffatore olimpico. Poi si arrende."],"ci13":["Torta","Spegni le candeline e fai un desiderio. Tutti sperano nella fetta più grande."],"ci14":["Cioccolato","Sparisce sempre in fretta. Il colpevole ha le dita marroni."],"ci15":["Popcorn","Era un chicco di mais. Ha preso fuoco, ha fatto il botto: ora è una star."],"ci16":["Cornetto","Si mangia a colazione e lascia briciole come tracce per un detective."],"ci17":["Carota","Fa bene alla vista, lo dicono i conigli. Hai mai visto un coniglio con gli occhiali?"],"ci18":["Mais","Ha mille dentini gialli perfettamente in fila. Il dentista più buono del mondo."],"ci19":["Ciliegie","Ne mangi una e subito l'altra è attaccata: sono gemelle siamesi."],"ci20":["Kiwi","Fuori peloso e dentro verde. Si è travestito da cocco."],"ci21":["Limone","Se lo assaggi fai una faccia buffissima. Gli amici ti filmano."],"ci22":["Pesca","Ha la pelle vellutata e un nocciolo durissimo: dentro ha la testa dura."],"ci23":["Pancake","Lo lanci in aria e atterra… quasi sempre in padella. Quasi."],"ci24":["Cupcake","Una torta mignon col cappello di crema. Due morsi: uno per assaggiare, uno per finire."],"ci25":["Pera","Acerba è un sasso, troppo matura è una pappa. Che dramma."],"ci26":["Ananas","Ha il ciuffo, la corazza e il cuore dolce. Un re vestito da guerriero."],"ci27":["Avocado","È maturo per tre minuti all'anno. Se ti distrai, è già troppo tardi."],"ci28":["Broccolo","Sembra un alberello. Mangiare un bosco intero è un'impresa da eroe."],"ci29":["Spaghetti","Si arrotolano sulla forchetta, poi schizzano sulla maglietta. Sempre."],"ci30":["Sushi","Pesce crudo avvolto nel riso: un pacchetto minuscolo con la sorpresa dentro."],"ci31":["Fetta di torta","La fetta più piccola dell'universo è sempre quella che ti danno."],"ci32":["Lecca-lecca","Dura moltissimo. A meno che tu non sia goloso: allora dura un minuto."],"ci33":["Pretzel","Un nodo che si mangia. Per sciogliere i problemi basta morderli."],"ci34":["Formaggio","Ha i buchi perché i topi se lo sono già assaggiato. Lo dice la leggenda."],"fa01":["Supereroe","Salva il mondo ogni giorno. Poi dimentica di mettere a posto il mantello."],"fa02":["Supercattivo","Il piano malvagio era perfetto… se solo avesse letto bene le istruzioni."],"fa03":["Mago","Ha la barba lunghissima: ha dimenticato l'incantesimo del rasoio."],"fa04":["Fata","Trasforma le zucche in carrozze. I compiti, però, devi farli tu."],"fa05":["Sirena","Ha la coda al posto dei piedi: niente scarpe da comprare. Che risparmio!"],"fa06":["Vampiro","Non si vede allo specchio, quindi pettinarsi è un'impresa."],"fa07":["Genio","Ti dà tre desideri. Chiedere «altri desideri» l'hanno già provato tutti."],"fa08":["Zombie","Cammina piano e biascica «cervelloooo». In realtà cerca solo la merenda."],"fa09":["T-Rex","Ha le braccia troppo corte per applaudire. A teatro è un disastro."],"fa10":["Diplodoco","Ha il collo così lungo che «è pronta la cena» gli arriva dopo due minuti."],"fa11":["Drago","Sputa fuoco e arrostisce i marshmallow. Il barbecue perfetto!"],"fa12":["Elfo","Ha le orecchie a punta per sentire quando apri il frigorifero. Da lontano."],"fa13":["Robot","Non si stanca mai, ma non capisce le barzellette. «Errore 404: ridere»."],"fa14":["Fantasma","Fa «buuu», ma si spaventa se gli rispondi «buuu». Pazzesco."],"fa15":["Zucca","A Halloween è una star. Il resto dell'anno è solo una zuppa."],"fa16":["Drago saggio","Porta fortuna e non brucia nulla. Il drago più educato che c'è."],"fa17":["Corona","Pesa tantissimo, ma i re non si lamentano mai. Almeno davanti alla gente."],"fa18":["Sfera di cristallo","Vede il futuro: «domani compito a sorpresa». Meglio non guardare."],"fa19":["Strega","Vola sulla scopa, ma a casa pulisce con l'aspirapolvere. Più comodo."],"fa20":["Folletto","Nasconde i calzini spaiati. Ecco dove vanno a finire: da lui."],"fa21":["Supereroina","Salva la città prima di colazione e poi arriva puntuale a scuola. Che super!"],"fa22":["Tritone","Nuota più veloce di un delfino. A scuola arriva sempre bagnato."],"fa23":["Bacchetta","Trasforma tutto, tranne la verifica di domani. Quella no."],"fa24":["Scudo","Para tutto: spade, frecce e le palline di carta della ricreazione."],"fa25":["Spada","Taglia tutto, tranne il pane. Per quello serve il coltello."],"fa26":["Gemma","Brilla più di tutti, anche quando è sepolta in una miniera buia."],"me01":["Automobile","Quando vai in vacanza è sempre «ancora venti minuti». Sempre."],"me02":["Taxi","Il tassametro corre più veloce del taxi stesso."],"me03":["Autobus","Ne passano tre alla volta dopo mezz'ora di attesa. È una legge universale."],"me04":["Auto della polizia","Fa «uiuiuiu» e tutti si fermano. Vorrei quel potere in classe."],"me05":["Autopompa","È rossa, rumorosa e adora l'acqua. Il mezzo più divertente della città."],"me06":["Ambulanza","Va veloce per portare aiuto. Tutte le altre auto si scansano con rispetto."],"me07":["Trattore","Le ruote dietro sono enormi e quelle davanti no. È la sua moda."],"me08":["Auto da corsa","Fa il giro del circuito in un minuto e poi si ferma a cambiare le gomme. Come te dopo la ricreazione."],"me09":["Bicicletta","Funziona a gambe. Zero benzina, ma tanta fame."],"me10":["Scooter","Fa «brum brum» e le nonne si fanno il segno della croce."],"me11":["Aereo","Pesa tonnellate eppure vola. Il tuo zaino pesa quanto lui e sembra più difficile."],"me12":["Elicottero","Ha l'elica sulla testa: il cappellino più rumoroso del mondo."],"me13":["Locomotiva","Fa «ciuf ciuf». Il verso più simpatico di tutti i trasporti."],"me14":["Nave","Ci mette giorni ad attraversare l'oceano. In compenso ha la piscina."],"me15":["Barca a vela","Va a vento. Se il vento si ferma, il capitano si fa un gelato."],"me16":["Canoa","Si rema un po' a destra e un po' a sinistra. Se non c'è accordo, si gira in tondo."],"me17":["Camion","Porta tonnellate di roba e il suo clacson fa tremare le finestre."],"me18":["Motoscafo","Lascia una scia bianca. È il vero «lascio il segno»."],"me19":["Furgoncino","Ci stanno la famiglia, il cane e tre valigie. È un Tetris su ruote."],"me20":["Camioncino","Consegna il pacco quando non c'è nessuno a casa. Sempre."],"me21":["Filobus","Ha due fili sulla testa, come un capellone. Funziona a elettricità."],"me22":["Monopattino","Due rotelle e un manubrio. Il mezzo preferito dai bambini e dai papà di nascosto."],"me23":["Funivia","Ti porta in cima alla montagna appeso a un filo. Se guardi giù, fai «uaaa»."],"me24":["Cabinovia","Una scatola appesa a una corda per vedere il mondo da lassù. Occhio alla panoramica!"],"me25":["Aeroplanino","Piccolo piccolo, vola sulle nuvole. Il pilota ha il cappello più grande dell'aereo."],"me26":["Monorotaia","Un solo binario: se sbagli strada, hai sbagliato proprio."],"me27":["Pick-up","Ha il cassone aperto per portare di tutto. Anche il divano, ogni tanto."],"me28":["Traghetto","È una nave che fa avanti e indietro. Come te tra la cucina e il frigorifero."],"na01":["Albero","Ha tantissimi anelli ma nemmeno un dito. Chi lo sa perché."],"na02":["Palma","Fa ombra in spiaggia e regala noci di cocco. Attenzione alla testa!"],"na03":["Cactus","Ha le spine per dire «non toccare». Nessuno lo ascolta, tranne chi ha già provato."],"na04":["Girasole","Segue il sole tutto il giorno. La sera ha il torcicollo."],"na05":["Tulipano","Sboccia a primavera e di notte chiude i petali. A dormire presto!"],"na06":["Rosa","Bellissima, ma con le spine. La bellezza ha sempre un prezzo."],"na07":["Fungo","Spunta ovunque dopo la pioggia. Ha l'ombrello incorporato."],"na08":["Arcobaleno","Ha sette colori e non te ne regala nemmeno uno per il disegno."],"na09":["Sole","Alle sei di mattina è già in piedi. Mai una vacanza."],"na10":["Pupazzo di neve","Ha il naso a carota e il cuore di ghiaccio. Davanti al sole si scioglie."],"na11":["Fuoco","Se ha fame mangia tutto. Per questo ha sempre la pancia calda."],"na12":["Onda","Arriva, ti bagna e se ne va. Un vero maleducato."],"na13":["Vulcano","Ha mal di pancia: a ogni eruzione fa un rutto di lava."],"na14":["Montagna","Salire è dura. Scendere è facile e dopo vuoi subito il gelato."],"na15":["Foglia d'acero","Cade in autunno e fa «crack» sotto le scarpe. Il suono più bello."],"na16":["Fiore di ciliegio","Dura una settimana, ma lo festeggiano per un mese. Che gloria!"],"na17":["Conchiglia","Mettila all'orecchio e senti il mare. In realtà è il vento, ma «mare» suona meglio."],"na18":["Foglie secche","Un mucchio di foglie è il letto migliore per tuffarsi. Poi il papà deve raccoglierle."],"na19":["Pino","Ha gli aghi ma non sa cucire. In compenso è un ottimo albero di Natale."],"na20":["Margherita","«M'ama, non m'ama»: povero fiore, lo spennano per decidere."],"na21":["Ibisco","Fiore tropicale coloratissimo. Se lo metti tra i capelli, sei subito in vacanza."],"na22":["Quadrifoglio","Porta fortuna, ma trovarlo è già un po' di fortuna."],"na23":["Spighe di grano","Diventano farina, poi pane, poi merenda. Che viaggio!"],"na24":["Fiocco di neve","Non ce n'è uno uguale all'altro. Ma quando cadono, sembrano tutti uguali."],"na25":["Monte","Ha la cima che punta in alto e la vetta che vuole sempre un selfie."],"na26":["Erba aromatica","Basilico, menta e rosmarino: la squadra che rende buona la pasta."],"na27":["Sasso","Fermo da milioni di anni. Campione assoluto di pazienza (e di pigrizia)."],"na28":["Germoglio","Da un semino nasce un gigante. Prima però deve bere tanta acqua."],"mu01":["Nota musicale","Una nota sola: «Do». Quando la suoni, il vicino bussa al muro."],"mu02":["Chitarra","Sei corde, mille accordi. La compagna di tutti i falò."],"mu03":["Batteria","Se la suoni tu, la sente tutto il condominio. Anche chi abita al piano di sotto."],"mu04":["Pianoforte","88 tasti e solo dieci dita. Povere dita, quanto lavoro."],"mu05":["Tromba","Se la suoni forte, il gatto scappa. Se la suoni piano, scappa lo stesso."],"mu06":["Violino","Se lo suoni male fa piangere. Se lo suoni bene fa piangere lo stesso, ma di gioia."],"mu07":["Microfono","Tutti cantano sotto la doccia. Il microfono è la doccia degli artisti."],"mu08":["Cuffie","Le metti e il mondo sparisce. Anche la voce della mamma che ti chiama."],"mu09":["Tavolozza","È un arcobaleno che si mescola. Il risultato finale è sempre marrone."],"mu10":["Pennello","Intinge, dipinge e gocciola. Il pavimento ne sa qualcosa."],"mu11":["Maschere del teatro","Una ride e una piange. Il teatro è questo: due emozioni in una sera."],"mu12":["Ciak","«Si gira!» Dopo cinque ciak il regista è stanco e l'attore dice «ancora?»."],"mu13":["Macchina fotografica","«Fate il sorriso!» e tutti fanno la faccia più seria. Sempre."],"mu14":["Circo","Domatori, trapezisti e clown: il posto dove essere seri è vietato."],"mu15":["Giostra","Gira e gira, e quando scendi la testa continua a girare."],"mu16":["Ruota panoramica","Sali piano piano, guardi tutto e poi scendi. Che vista!"],"mu17":["Banjo","Suona a ritmo da cowboy. I cavalli ballano, ma solo quando sono felici."],"mu18":["Sassofono","Suona morbido e un po' malinconico. Il suo preferito è il blues del lunedì."],"mu19":["Fisarmonica","Respira dentro e fuori. È un polmone gigante che fa musica."],"mu20":["Pentagramma","Cinque righe: il campo da gioco delle note. Giocano a «salta le righe»."],"mu21":["Quadro","Appeso al muro per anni. Nessuno lo guarda, tranne quando è storto."],"mu22":["Microfono da studio","Ascolta tutti i segreti e non li dice. Però li registra."],"mu23":["Scarpette da danza","Sulle punte e senza cadere. Magia o equilibrio?"],"mu24":["Pellicola","Ventiquattro fotogrammi al secondo: un film è fatto di tantissime foto veloci."],"sc01":["Libri","Pesano come mattoni. Se li impili bene diventano anche uno sgabello."],"sc02":["Matita","Ha la gomma sul cappello: si prepara agli errori prima ancora di cominciare."],"sc03":["Righello","È dritto e preciso. Se la linea viene storta, la colpa è tua."],"sc04":["Squadra","Ha un angolo retto e un gran senso di giustizia. Dice sempre «a norma!»."],"sc05":["Microscopio","Fa vedere cose piccolissime. Per esempio, la briciola del panino."],"sc06":["Provetta","Ci metti un po' di tutto e viene fuori una schiuma verde. Scienza!"],"sc07":["Abaco","Il primo computer del mondo. Funziona a palline, senza batterie."],"sc08":["Carta geografica","Mostra tutto il mondo, ma non dove hai lasciato lo zaino."],"sc09":["Lampadina","Si accende quando hai un'idea. Si spegne se qualcuno dice «dopo»."],"sc10":["Cervello","Pesa poco ma pensa tantissimo. È sempre acceso, anche mentre dormi."],"sc11":["Zaino","Ci stanno tutti i libri… e il diario sta sempre a casa."],"sc12":["Quaderno","Ha le righe per scrivere dritto. Tu però vai in discesa."],"sc13":["Pastelli","Il rosso è sempre il più consumato. Il colore che usi per tutto."],"sc14":["Scuola","Si entra al mattino con la pancia piena e si esce con la testa piena. E la pancia vuota."],"sc15":["Graffetta","Tiene insieme i fogli. L'unico oggetto che non vuole mai separarsi dal suo amico."],"sc16":["Campanella","Suona e tutti scappano. Nessuno ha mai sentito cosa dice: forse «ciao ciao!»."],"sc17":["Libro aperto","Aperto vuol dire che sei curioso. Chiuso vuol dire che è ora di merenda."],"sc18":["Penna","Se scrive senza errori è una penna magica. Se finisce l'inchiostro è una penna normale."],"sc19":["Forbici","Tagliano la carta. Ma anche i capelli della sorellina. Mai provarci!"],"sc20":["Registro","Ci scrive dentro la maestra. Tu intanto speri che non scriva niente di te."],"sc21":["Lente","Ingrandisce le cose. Ingrandisce anche le briciole sul quaderno."],"sc22":["Puntina","Piccola, appuntita e sempre sotto una scarpa. Ahi!"],"sc23":["Cartellina","Dentro ci sono tutti i fogli. Anche quelli persi."],"sc24":["Dizionario","Contiene ogni parola del mondo. Ma non quella giusta per scusarti con la mamma."],"gi01":["Videogioco","«Ancora cinque minuti!» è il suo motto. Cinque minuti diventano cinque ore."],"gi02":["Joystick","Lo muovi a destra e il personaggio va a sinistra. Colpa del gioco? Mah."],"gi03":["Dado","Ti esce sempre l'uno quando serve il sei. Colpa delle probabilità."],"gi04":["Puzzle","Manca sempre un pezzo. Sta sotto il divano insieme alla merenda."],"gi05":["Scacchi","Il pedone sogna di diventare regina. Alla fine la regina si mangia tutto."],"gi06":["Yo-yo","Sale e scende. Come il voto dopo la verifica."],"gi07":["Aquilone","Per volare ha bisogno del vento… e di qualcuno che corra dietro al filo."],"gi08":["Bersaglio","Lo centri solo se non pensi. Se pensi, finisci sul muro."],"gi09":["Bowling","Tiri, tiri… e strike! O meglio: pallina nel canale."],"gi10":["Orsacchiotto","Ha sentito tutti i tuoi segreti e non ne ha rivelato neanche uno."],"gi11":["Coriandoli","Li lanci e ti diverti. Poi li ritrovi nei calzini fino a primavera."],"gi12":["Regalo","Il pacco è sempre più bello di quello che c'è dentro. Specialmente il nastro."],"gi13":["Palloncino","Se lo gonfi troppo fa «bum». Se lo gonfi poco fa «pfff». Equilibrio!"],"gi14":["Festa","Si festeggia con i coriandoli. Chi pulisce? Si vedrà dopo."],"gi15":["Jolly","Vale tutto e niente. Come la carta di quel compagno che bara."],"gi16":["Mahjong","Il gioco cinese con le tessere. Servono quattro giocatori e tanta pazienza."],"gi17":["Macchina a rulli","Ha tre rulli che girano e fanno più rumore di un ventilatore. Ma non rinfrescano nessuno."],"gi18":["Boomerang","Lo lanci e torna indietro. Come il compagno quando gli chiedi di restituire la gomma."],"gi19":["Gomitolo","Il gatto lo adora. Il maglione, invece, ne esce molto triste."],"gi20":["Slittino","Scende veloce, ma si risale a piedi. Il segreto: la cioccolata calda."],"gi21":["Matrioska","Dentro c'è un'altra, e dentro un'altra ancora. È la famiglia più numerosa dei giochi."],"gi22":["Carte dei fiori","Carte da gioco giapponesi piene di fiori. Il mazzo più profumato."],"ma01":["Pesce tropicale","Ha più colori di una scatola di pennarelli. E sono tutti naturali."],"ma02":["Pesce","Apre e chiude la bocca ma non dice niente. Il compagno più silenzioso."],"ma03":["Pesce palla","Se si spaventa si gonfia come un pallone. Meglio non fargli «buh»."],"ma04":["Squalo","Ha tre file di denti. Il dentista più impegnato del mare."],"ma05":["Balena","È enorme e fa le fontane dalla testa. Nessuna fontana di piazza è più grande."],"ma06":["Balena azzurra","È il più grande animale del pianeta. Il suo cuore è grande come una macchina."],"ma07":["Granchio","Cammina di lato per fare il misterioso. Anche quando va in bagno."],"ma08":["Aragosta","Diventa rossa solo da cotta. Da viva è blu-verde e molto arrabbiata."],"ma09":["Gambero","Piccolo e rosa, si piega a «C». A nascondino è bravissimo."],"ma10":["Calamaro","Quando ha paura spruzza l'inchiostro. Perfetto per le penne."],"ma11":["Foca","Applaude con le pinne. Se applaude a te, ti sta chiedendo un pesce."],"ma12":["Lontra","Tiene la mano agli amici mentre dorme, per non perdersi. Dolcissima."],"ma13":["Coccodrillo","Piange le lacrime di coccodrillo. Non è commosso: ha solo mangiato troppo."],"ma14":["Cigno","Elegante sopra l'acqua e sotto pedala come un matto."],"ma15":["Spiaggia","La sabbia entra ovunque. Anche dove non c'è mai stata."],"ma16":["Isola deserta","Una palma, tanto sole e nessuno che chiede i compiti. Perfetta."],"ma17":["Ancora","Se la butti in mare, la barca sta ferma. Se la butti nella vasca, la mamma urla."],"ma18":["Sub","Respira sott'acqua con la bombola e dice «blub blub» come tutti i pesci."],"ma19":["Alba sul mare","Il sole si alza e i pesci dicono «ancora cinque minuti»."],"ma20":["Ombrellone","Ripara dal sole. Il vento, invece, lo porta a spasso."],"ma21":["Barca a remi","Si va avanti guardando indietro. Cosa può andare storto?"],"ma22":["Surfista","Cavalca l'onda con grazia. Se cade, fa «splash» con altrettanta grazia."],"vi01":["Torre di Tokyo","Rossa e altissima: sembra la cugina giapponese della Torre Eiffel."],"vi02":["Statua della Libertà","Tiene la fiaccola alzata da più di cento anni. Chissà che male al braccio!"],"vi03":["Castello","Ha torri, fossato e un drago in cantina. Il wifi, però, è debole."],"vi04":["Castello giapponese","Ha i tetti a punta come le pagode. Il ninja nascosto è il vero custode."],"vi05":["Moai","Statue dell'Isola di Pasqua: testa enorme e niente corpo. Ottime per dormire sul divano."],"vi06":["Torii","Il portale rosso giapponese. Chi lo attraversa entra in un mondo di manga."],"vi07":["Moschea","Ha cupole e minareti che brillano. Dentro i tappeti sono morbidissimi."],"vi08":["Tempio greco","Ha colonne come tronchi: gli antichi Greci hanno inventato la filosofia e, pare, anche i compiti."],"vi09":["Ponte","Collega due sponde. Come due persone che si danno la mano."],"vi10":["Monte Fuji","Il vulcano giapponese con la cima innevata. Sembra un gelato."],"vi11":["Deserto","Dune a perdita d'occhio. Se cerchi l'acqua, è tutto un miraggio."],"vi12":["Campeggio","Dormi in una tenda sul prato. La mattina il prato ti ha lasciato il segno sulla schiena."],"vi13":["Valigia","La riempi con calma e la chiudi con tre persone sedute sopra."],"vi14":["Controllo passaporti","Il timbro più importante. Se lo ottieni, sei ufficialmente in viaggio."],"vi15":["Bussola","L'ago punta sempre a Nord. Il papà no: lui dice «è di là»."],"vi16":["Stadio","Ci stanno decine di migliaia di tifosi. Il fischio è fortissimo."],"vi17":["Parco nazionale","Alberi, fiumi e nessun wifi. Quasi meglio."],"vi18":["Binari","Due righe infinite che non si incontrano mai. Eppure il treno ci passa."],"vi19":["Cerimonia della luna","In Giappone si guarda la luna mangiando dolcetti di riso. Scusa fantastica."],"vi20":["Città nella nebbia","Sembra uscita da un film misterioso. La nebbia è un fantasma gentile."],"la01":["Pompiere","Spegne gli incendi e salva i gattini dagli alberi. Un lavoro da eroi."],"la02":["Medico","Dice «fa un pochino male» e poi ti regala l'adesivo."],"la03":["Cuoco","Taglia, mescola, assaggia. Se la ricetta va male, si chiama «cucina creativa»."],"la04":["Contadino","Si sveglia con il gallo e va a letto con le galline. Che orari!"],"la05":["Meccanico","Si gratta la testa e poi dice il prezzo. Sempre in quest'ordine."],"la06":["Maestro","Sa tutto e sente anche quando sussurri. Ha le orecchie bioniche."],"la07":["Scienziato","Mescola cose strane nelle provette. Se esplode scrive «dato interessante»."],"la08":["Pittore","Ha il berretto e le dita colorate. A cena, tutto sa di acquerello."],"la09":["Pilota","Dice «signori passeggeri» e poi vola tra le nuvole. A terra non sa mai dove ha parcheggiato."],"la10":["Poliziotto","Col fischietto tutti si fermano. Un potere che io vorrei in cortile."],"la11":["Guardia reale","Sta fermo per ore con un cappello altissimo di pelo. Non ride mai. Provaci!"],"la12":["Detective","Con la lente trova tutto. Tranne dove ha messo la lente."],"la13":["Operaio","Elmetto in testa e martello in mano. Costruisce tutto e fa «tin tin» tutto il giorno."],"la14":["Programmatore","Scrive righe e righe di codice. Se non funziona dice «sul mio computer andava»."],"la15":["Cantante","Canta sul palco. Se stona, dà la colpa al microfono."],"la16":["Giudice","Ha il martelletto: bam bam! Ma a cena nessuno lo ascolta."],"la17":["Operaio di fabbrica","Fa mille bulloni al giorno. A casa ha il cassetto dei bulloni avanzati."],"la18":["Impiegato","Ha la cravatta e mille riunioni. Il suo sogno: una riunione senza riunione."],"fe01":["Albero di Natale","Si veste di luci e palline. A gennaio fa fatica a lasciare il salotto."],"fe02":["Babbo Natale","Consegna tutti i regali in una notte. Poi dorme fino a Santo Stefano."],"fe03":["Mamma Natale","La vera capa dell'officina dei regali. Lei conosce la ricetta dei biscotti."],"fe04":["Pulcino","Esce dall'uovo e già dice «pio». Non ha ancora capito che è lunedì."],"fe05":["Uovo di Pasqua","Fuori è di cioccolato e dentro c'è una sorpresa. Il più bello è quello che non si rompe."],"fe06":["Fuochi d'artificio","Boom! Colori nel cielo. I cani? Sotto il letto."],"fe07":["Scintille","Sprizzano come le idee quando senti profumo di merenda."],"fe08":["Petardo","Fa un botto e lascia il fumo. Si guarda solo da lontano, con le mani in tasca."],"fe09":["Aquilone carpa","In Giappone i pesci volano: sono carpe di stoffa. Altro che uccelli."],"fe10":["Campanella a vento","Il vento la fa suonare. Anche a te, quando ti fanno il solletico."],"fe11":["Candela","Si accende per la torta e si spegne con un soffio e un desiderio."],"fe12":["Fiocco","Lega i regali. Anche i capelli. Anche tutto, quando il papà non trova lo scotch."],"fe13":["Cuore regalo","Un cuore con il fiocco: il regalo più bello è quando c'è un bacio."],"fe14":["Tacchino","Per il Ringraziamento si nasconde. Ha capito il piano."],"fe15":["Caramella","Brilla nella carta. Dentro è uguale a quella di prima, ma più buona."],"fe16":["Busta rossa","Si regala a Capodanno cinese e dentro ci sono soldini. Idea geniale."],"fe17":["Bambole giapponesi","Le bambole della festa Hinamatsuri. Stanno sedute composte tutto il giorno. Una lezione per tutti."],"fe18":["Piñata","La appendi e la colpisci a occhi chiusi. Quando si rompe, piovono caramelle."]};
+/* STICKER_INFO: vedi figurine-dati.js */
 
 /* === Edizione Natale: figurine speciali === */
 const XMAS_KEY = 'zaino_xmas_mode'; /* auto | on | off */
@@ -763,7 +763,7 @@ function xmasMode() {
     const v = localStorage.getItem(XMAS_KEY);
     if (v === 'on') return true;
     if (v === 'off') return false;
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   return isXmasSeason();
 }
 const XMAS = { get on() { return xmasMode(); } };
@@ -1427,8 +1427,8 @@ const BADGES = [].concat(
     (n) => `${n} punti`, (n) => `Raccogli ${n} ⭐ in totale`, () => game.xp),
   tier('Lampo', 'spd', ['⚡', '⚡', '🏎️', '🚀'], [1, 3, 5, 10],
     (n) => (n === 1 ? 'Lampo' : `${n} lampi`), (n) => `Finisci la missione prima che scada la sfida (${n} ${plural(n, 'volta', 'volte')})`, () => game.speed),
-  tier('Slot', 'whl', ['🎰', '🍒', '🔔', '💎', '👑'], [1, 5, 10, 20, 40],
-    (n) => (n === 1 ? 'Prima slot' : `${n} giocate`), (n) => `Gioca alla slot ${n} ${plural(n, 'volta', 'volte')}`, () => Object.keys(rewards.draws).length),
+  tier('Scrigno', 'whl', ['🎰', '🍒', '🔔', '💎', '👑'], [1, 5, 10, 20, 40],
+    (n) => (n === 1 ? 'Primo scrigno' : `${n} giocate`), (n) => `Apri lo scrigno ${n} ${plural(n, 'volta', 'volte')}`, () => Object.keys(rewards.draws).length),
   tier('Settimane', 'wk', ['🏆', '🏆', '🥇', '🌈'], [1, 2, 4, 8],
     (n) => (n === 1 ? 'Settimana perfetta' : `${n} settimane perfette`), (n) => `Da lunedì a venerdì tutti pronti (${n} ${plural(n, 'settimana', 'settimane')})`, perfectWeeks),
   tier('Album', 'stk', ['🎴', '🃏', '🎴', '🃏', '💠', '💠', '💎', '👑'], [10, 25, 50, 100, 150, 200, 300, STICKERS.length],
@@ -1473,12 +1473,12 @@ function earnBadge(id, silent) {
   const want = badgePacks(b), got = earnPacks(want, null, true);
   if (!silent) {
     const extra = !want ? '' : got ? ` +${got} ${plural(got, 'bustina', 'bustine')} 🎴` : ' Bustina in arrivo domani 🎴';
-    try { flyBadge(b.emoji, b.name); } catch (e) {}
-    try { confetti({ big: true }); } catch (e) {}
-    try { sparkleBurst(null, null, 14); } catch (e) {}
+    try { flyBadge(b.emoji, b.name); } catch (e) { console.warn('[zaino]', e); }
+    try { confetti({ big: true }); } catch (e) { console.warn('[zaino]', e); }
+    try { sparkleBurst(null, null, 14); } catch (e) { console.warn('[zaino]', e); }
     toast(`🏅 ${b.emoji} ${b.name}!${extra}`);
     buzz([60, 40, 60]); sfx('badge');
-    try { speak(`Nuovo traguardo: ${b.name}!`); } catch (e) {}
+    try { speak(`Nuovo traguardo: ${b.name}!`); } catch (e) { console.warn('[zaino]', e); }
   }
 }
 
@@ -1490,7 +1490,7 @@ function flyBadge(emoji, name) {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<span class="bf-em">${emoji || '🏅'}</span><span class="bf-name">${esc(name || 'Traguardo')}</span>`;
   document.body.appendChild(el);
-  setTimeout(() => { try { el.remove(); } catch (e) {} }, 2300);
+  setTimeout(() => { try { el.remove(); } catch (e) { console.warn('[zaino]', e); } }, 2300);
 }
 
 /** Celebrazione full-screen 2–3 secondi */
@@ -1511,9 +1511,9 @@ function showWow(emoji, title, sub, ms) {
     ov.classList.add('out');
     ov.classList.remove('on');
     ov.setAttribute('aria-hidden', 'true');
-    setTimeout(() => { try { ov.classList.remove('out'); } catch (e) {} }, 400);
+    setTimeout(() => { try { ov.classList.remove('out'); } catch (e) { console.warn('[zaino]', e); } }, 400);
   }, dur);
-  try { ov.onclick = () => { clearTimeout(wowTimer); ov.classList.add('out'); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); }; } catch (e) {}
+  try { ov.onclick = () => { clearTimeout(wowTimer); ov.classList.add('out'); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); }; } catch (e) { console.warn('[zaino]', e); }
 }
 let checkingBadges = false;
 function checkBadges(silent) {
@@ -1581,7 +1581,7 @@ $('btn-pack-done').onclick = () => { $('dlg-pack').close(); openAlbum(); };
 $('btn-open-pack').onclick = openPack;
 let albumTheme = 'an', showAllBadges = false;
 $('album-themes').addEventListener('click', (e) => { const b = e.target.closest('[data-theme]'); if (!b) return; gotoAlbumPage(b.dataset.theme); });
-try { const bba = $('btn-badges-all'); if (bba) bba.onclick = () => { showAllBadges = !showAllBadges; renderGame(); }; } catch (e) {}
+try { const bba = $('btn-badges-all'); if (bba) bba.onclick = () => { showAllBadges = !showAllBadges; renderGame(); }; } catch (e) { console.warn('[zaino]', e); }
 $('hero-chips').addEventListener('click', (e) => { if (e.target.closest('#chip-packs')) { switchToPrizes(); } else if (e.target.closest('#chip-album')) openAlbum(); });
 function switchToPrizes() { showTab('premi'); if (game.packs > 0) toast('Tocca «Apri una bustina» 🎴'); }
 /* ---------- album: le figurine trovate si attaccano a mano, ognuna al suo posto ---------- */
@@ -2105,7 +2105,7 @@ const ZH_ART4 = (() => {
   return out;
 })();
 Object.assign(ZH_ANIMALS, ZH_ART4);
-try { window.ZH_ANIMALS = ZH_ANIMALS; } catch (e) {}
+try { window.ZH_ANIMALS = ZH_ANIMALS; } catch (e) { console.warn('[zaino]', e); }
 /* Faccia della figurina: bordo bianco, finestra colorata col tema, soggetto con contorno, nome in basso. */
 function cardFace(s, tag) {
   return `<span class="cface"><span class="cf-in"><span class="cf-art sc-${s.theme}"><span class="cf-scene"></span><span class="cf-rays"></span><span class="cf-sh"></span>${ZH_ANIMALS[s.id] ? `<img class="cf-img" alt="" src="${ZH_ANIMALS[s.id]}">` : `<span class="cf-em" aria-hidden="true">${s.emoji}</span>`}</span><span class="cf-name">${esc(s.name)}</span></span><span class="cf-num">${s.num}</span>${RARITY_STARS[s.rarity] ? `<span class="cf-star" aria-hidden="true">${RARITY_STARS[s.rarity]}</span>` : ''}${tag ? `<span class="cf-tag">${tag}</span>` : ''}</span>`;
@@ -2282,7 +2282,7 @@ function renderGame() {
   try {
     const L = levelInfo(game.xp || 0), st = streakInfo();
     const chips = $('hero-chips');
-    if (chips) chips.innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n}</span><span class="gchip">⭐ ${game.xp || 0} XP</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
+    if (chips) chips.innerHTML = `<span class="gchip" title="${esc(L.cur.tier)}">${L.cur.emoji} Liv. ${L.cur.n} · ${game.xp || 0} punti</span><span class="gchip${st.cur ? ' fire' : ''}" title="Giorni di scuola di fila con lo zaino pronto">🔥 ${st.cur}</span>`
       + ((game.packs || 0) > 0 ? `<button type="button" class="gchip gold" id="chip-packs" aria-label="${game.packs} bustine da aprire">🎴 ${game.packs}</button>` : '')
       + ((game.pending && game.pending.length) ? `<button type="button" class="gchip gold" id="chip-album" aria-label="${game.pending.length} figurine da attaccare">📖 ${game.pending.length}</button>` : '');
     document.querySelectorAll('.xp-fill').forEach((el) => { if (el.id !== 'room-combo-fill' && el.id !== 'album-fill' && el.id !== 'month-fill') el.style.width = L.pct + '%'; });
@@ -2330,7 +2330,7 @@ function renderGame() {
     Object.keys(subjects || {}).forEach((k) => (subjects[k].materials || []).forEach((m) => { total++; if (m.photo) withCover++; }));
     const lc = $('lib-count'); if (lc) lc.textContent = `Hai ${total} ${total === 1 ? 'libro o quaderno' : 'libri e quaderni'}, ${withCover} con la foto della copertina 📸`;
   } catch (e) { console.warn('renderGame lib', e); }
-  try { renderMonthReward(); } catch (e) {}
+  try { renderMonthReward(); } catch (e) { console.warn('[zaino]', e); }
 }
 
 /* ---------- missione: una cosa alla volta, scegli tu ---------- */
@@ -2374,7 +2374,7 @@ function showSecretMission(delay) {
       if (dn) dn.textContent = sm.done || 'Hai fatto davvero quello che dice la missione.';
       if (em) em.textContent = sm.emoji || '🕵️';
       openDialog(dlg);
-      try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) {}
+      try { sfx('reveal'); buzz([30, 30, 30]); } catch (e) { console.warn('[zaino]', e); }
     } catch (err) {
       mission.secretShown = false;
       console.warn('showSecretMission', err);
@@ -2391,10 +2391,10 @@ function stopMissionTimer() {
   const btn = $('btn-secret-complete');
   if (!btn) return;
   btn.onclick = (ev) => {
-    if (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e) {} }
+    if (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { console.warn('[zaino]', e); } }
     const dlg = $('dlg-secret-mission');
     /* Chiudi SUBITO così l’app non resta bloccata anche se qualcosa dopo fallisce */
-    try { if (dlg && dlg.open) dlg.close(); } catch (e) {}
+    try { if (dlg && dlg.open) dlg.close(); } catch (e) { console.warn('[zaino]', e); }
     try {
       game.secretWins = (game.secretWins || 0) + 1;
       const today = isoDate(new Date());
@@ -2417,10 +2417,10 @@ function stopMissionTimer() {
         saveGame();
         toast(got ? '🕵️ Missione segreta! +25 XP e una bustina 🎴' : '🕵️ Missione segreta! +25 XP (bustina in coda se il tetto giornaliero è pieno)');
       }
-      try { renderGame(); confetti(); } catch (e) {}
+      try { renderGame(); confetti(); } catch (e) { console.warn('[zaino]', e); }
     } catch (err) {
-      try { if (dlg && dlg.open) dlg.close(); } catch (e) {}
-      try { toast('🕵️ Missione completata!'); } catch (e) {}
+      try { if (dlg && dlg.open) dlg.close(); } catch (e) { console.warn('[zaino]', e); }
+      try { toast('🕵️ Missione completata!'); } catch (e) { console.warn('[zaino]', e); }
       console.warn('secret mission reward', err);
     }
   };
@@ -2500,7 +2500,7 @@ const PIN_MAX_FAILS = 5;
 const PIN_LOCK_MS = 60 * 1000;
 
 let holdTimer = null;
-function resetHold() { clearTimeout(holdTimer); holdTimer = null; try { const bh = $('btn-hold'); if (bh) bh.classList.remove('holding'); } catch (e) {} }
+function resetHold() { clearTimeout(holdTimer); holdTimer = null; try { const bh = $('btn-hold'); if (bh) bh.classList.remove('holding'); } catch (e) { console.warn('[zaino]', e); } }
 
 function lockParent() {
   try {
@@ -2509,7 +2509,7 @@ function lockParent() {
     if (gate) gate.classList.remove('hidden');
     ['parent-gate-pin', 'parent-gate-pin2'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
     updateParentGateUi();
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   resetHold();
 }
 function unlockParent() {
@@ -2519,7 +2519,7 @@ function unlockParent() {
     if (area) area.classList.remove('hidden');
     if (gate) gate.classList.add('hidden');
     ['parent-gate-pin', 'parent-gate-pin2'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
 }
 
 function pinRandomSalt() {
@@ -2568,9 +2568,9 @@ async function setParentPinSecure(pin) {
   const salt = pinRandomSalt();
   const hash = await pinHash(pin, salt);
   store.set(PIN_KEY_SECURE, { salt, hash, algo: 'sha256', setAt: new Date().toISOString() }, true);
-  try { localStorage.removeItem(PIN_KEY_PLAIN); } catch (e) {}
+  try { localStorage.removeItem(PIN_KEY_PLAIN); } catch (e) { console.warn('[zaino]', e); }
   /* Compat: ROOM_PIN_KEY se già definito non tiene più il plain */
-  try { if (typeof ROOM_PIN_KEY !== 'undefined') localStorage.removeItem(ROOM_PIN_KEY); } catch (e) {}
+  try { if (typeof ROOM_PIN_KEY !== 'undefined') localStorage.removeItem(ROOM_PIN_KEY); } catch (e) { console.warn('[zaino]', e); }
   pinClearAttempts();
 }
 async function verifyParentPin(pin) {
@@ -2622,7 +2622,7 @@ function pinRegisterFail() {
   store.set(PIN_ATTEMPTS_KEY, { fails: fails >= PIN_MAX_FAILS ? 0 : fails, until }, true);
 }
 function pinClearAttempts() {
-  try { store.set(PIN_ATTEMPTS_KEY, { fails: 0, until: 0 }, true); } catch (e) {}
+  try { store.set(PIN_ATTEMPTS_KEY, { fails: 0, until: 0 }, true); } catch (e) { console.warn('[zaino]', e); }
 }
 function pinFailsLeft() {
   const st = pinGetLockState();
@@ -2841,16 +2841,16 @@ function renderProgress(celebrate) {
   const left = p.total - p.done, mb = $('btn-mission');
   mb.classList.toggle('hidden', !left);
   mb.textContent = p.done ? `▶ Continua la missione (${left} da trovare)` : `▶ Inizia la missione (${left} cose)`;
-  rewardButton.textContent = draw ? '🎟️ Rivedi il coupon' : '🎰 Gioca alla slot';
+  rewardButton.textContent = draw ? '🎟️ Rivedi il coupon' : '🎰 Apri lo scrigno';
   $('reward-status').textContent = prize
     ? `Oggi: ${prize.title} (coupon da mostrare a un adulto).`
-    : full ? 'Zaino completo! Puoi giocare alla slot di oggi.'
-      : 'Completa lo zaino per giocare alla slot.';
+    : full ? 'Zaino completo! Puoi giocare allo scrigno di oggi.'
+      : 'Completa lo zaino per giocare allo scrigno.';
   const rs2 = $('reward-status-2'); if (rs2) rs2.textContent = $('reward-status').textContent;
   const b2 = $('btn-open-wheel-2'), can = full || !!draw;
-  b2.disabled = !can; b2.textContent = draw ? '🎟️ Rivedi il coupon' : full ? '🎰 Gioca alla slot' : '🔒 Completa lo zaino per giocare';
+  b2.disabled = !can; b2.textContent = draw ? '🎟️ Rivedi il coupon' : full ? '🎰 Apri lo scrigno' : '🔒 Completa lo zaino per giocare';
   $('ticket-n').textContent = String(rewards.tickets || 0);
-  try { renderMonthReward(); } catch (e) {}
+  try { renderMonthReward(); } catch (e) { console.warn('[zaino]', e); }
   return p;
 }
 
@@ -2890,7 +2890,7 @@ function toggleItem(id, value) {
     awardXp(`${date}:full`, 50, 'Zaino pronto!'); awardPack(`${date}:pack`, PACKS.full);
     try {
       const nm = (profile && profile.name) || '';
-      showWow('🎒', nm ? `Zaino pronto, ${nm}!` : 'Zaino pronto!', 'Super! Ora puoi giocare alla slot 🎰', 2800);
+      showWow('🎒', nm ? `Zaino pronto, ${nm}!` : 'Zaino pronto!', 'Super! Ora puoi giocare allo scrigno 🎰', 2800);
       confetti({ big: true });
       sparkleBurst(null, null, 20);
       const ring = $('ring');
@@ -2901,8 +2901,8 @@ function toggleItem(id, value) {
       if (typeof Music !== 'undefined' && Music.jingle) Music.jingle();
       speak(nm ? `Zaino pronto, ${nm}! Bravo!` : 'Zaino pronto! Bravo!');
     } catch (e) { console.warn('celebrazione zaino', e); }
-    try { checkBadges(); } catch (e) {}
-    try { renderGame(); } catch (e) {}
+    try { checkBadges(); } catch (e) { console.warn('[zaino]', e); }
+    try { renderGame(); } catch (e) { console.warn('[zaino]', e); }
     try {
       mission.secretShown = false;
       maybeShowSecretMission(800);
@@ -3068,7 +3068,7 @@ $('prize-fields').addEventListener('click', (e) => {
   }
   const del = e.target.closest('[data-del-prize]');
   if (del) {
-    if ($('prize-fields').querySelectorAll('[data-prow]').length <= MIN_PRIZES) { toast(`Servono almeno ${MIN_PRIZES} premi per riempire la slot.`); return; }
+    if ($('prize-fields').querySelectorAll('[data-prow]').length <= MIN_PRIZES) { toast(`Servono almeno ${MIN_PRIZES} premi per riempire lo scrigno.`); return; }
     del.closest('[data-prow]').remove();
   }
 });
@@ -3111,17 +3111,17 @@ function openWheel() {
   const tc = $('ticket-count'); if (tc) tc.textContent = `Ticket accumulati: ${rewards.tickets}.`;
   if (draw) {
     const prize = prizeFromDraw(draw);
-    try { smShowWin(prize); } catch (e) {}
+    try { smShowWin(prize); } catch (e) { console.warn('[zaino]', e); }
     showWheelCoupon(date, prize);
   } else {
-    try { smIdle(); } catch (e) {}
+    try { smIdle(); } catch (e) { console.warn('[zaino]', e); }
     const bs = $('btn-spin');
-    if (bs) { bs.disabled = false; bs.textContent = 'Tira la leva!'; bs.classList.remove('hidden'); }
+    if (bs) { bs.disabled = false; bs.textContent = 'Apri lo scrigno!'; bs.classList.remove('hidden'); }
     const wm = $('wheel-message'); if (wm) wm.textContent = 'Una sola giocata per questa giornata. Pronto?';
   }
   const dlg = $('dlg-wheel');
   if (dlg) {
-    try { dlg.style.setProperty('--hub', 'url("' + IMG['avatar-' + activeKid().avatar] + '")'); } catch (e) {}
+    try { dlg.style.setProperty('--hub', 'url("' + IMG['avatar-' + activeKid().avatar] + '")'); } catch (e) { console.warn('[zaino]', e); }
     openDialog(dlg);
   }
 }
@@ -3158,7 +3158,7 @@ $('btn-spin').onclick = () => {
   const existing = rewards.draws[date];
   if (existing) { showWheelCoupon(date, prizeFromDraw(existing)); return; }
   const p = progress(state.day);
-  if (date !== targetDate(state.day).iso || !p.total || p.pct !== 100) { toast('Completa lo zaino del giorno per sbloccare la slot.'); return; }
+  if (date !== targetDate(state.day).iso || !p.total || p.pct !== 100) { toast('Completa lo zaino del giorno per sbloccare lo scrigno.'); return; }
   const index = Math.floor(Math.random() * wheelSlices.length);
   const prize = wheelSlices[index];
   const isTicket = !!(prize.ticket || prize.type === 'ticket' || (prize.id && String(prize.id).indexOf('ticket') === 0));
@@ -3171,12 +3171,12 @@ $('btn-spin').onclick = () => {
   rewards = next;
   if (prize.type === 'sticker' && prize.packs) grantPacks(prize.packs, true);
   if (isTicket) {
-    try { toast('🎟️ +1 ticket per la ricompensa di fine mese!'); } catch (e) {}
-    try { renderMonthReward(); } catch (e) {}
+    try { toast('🎟️ +1 ticket per la ricompensa di fine mese!'); } catch (e) { console.warn('[zaino]', e); }
+    try { renderMonthReward(); } catch (e) { console.warn('[zaino]', e); }
   }
   wheelBusy = true;
   const btnSpin = $('btn-spin');
-  if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'I rulli girano…'; }
+  if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'Si apre…'; }
   const wm = $('wheel-message'); if (wm) wm.textContent = 'Vediamo cosa hai vinto…';
   const reducedMotion = calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const lever = $('sm-lever');
@@ -3184,14 +3184,14 @@ $('btn-spin').onclick = () => {
   sfx('pack'); buzz(30);
   smSpin(prize, reducedMotion, () => {
     wheelBusy = false;
-    try { showWheelCoupon(date, Object.assign({}, prize, { ticket: isTicket })); } catch (e) {}
-    try { render(); } catch (e) {}
-    try { sfx('win'); } catch (e) {}
-    try { confetti({ big: true }); } catch (e) {}
-    try { sparkleBurst(null, null, 16); } catch (e) {}
-    try { showWow(isTicket ? '🎟️' : '🎁', prize.title, 'Mostra il coupon a un adulto', 2200); } catch (e) {}
-    try { checkBadges(); } catch (e) {}
-    try { speak(`Hai vinto: ${prize.title}.`); } catch (e) {}
+    try { showWheelCoupon(date, Object.assign({}, prize, { ticket: isTicket })); } catch (e) { console.warn('[zaino]', e); }
+    try { render(); } catch (e) { console.warn('[zaino]', e); }
+    try { sfx('win'); } catch (e) { console.warn('[zaino]', e); }
+    try { confetti({ big: true }); } catch (e) { console.warn('[zaino]', e); }
+    try { sparkleBurst(null, null, 16); } catch (e) { console.warn('[zaino]', e); }
+    try { showWow(isTicket ? '🎟️' : '🎁', prize.title, 'Mostra il coupon a un adulto', 2200); } catch (e) { console.warn('[zaino]', e); }
+    try { checkBadges(); } catch (e) { console.warn('[zaino]', e); }
+    try { speak(`Hai vinto: ${prize.title}.`); } catch (e) { console.warn('[zaino]', e); }
   });
 };
 $('list').addEventListener('change', (e) => {
@@ -3227,7 +3227,7 @@ $('days').addEventListener('click', (e) => {
 try {
   const dp = $('day-prev'); if (dp) dp.onclick = () => shiftSchoolDay(-1);
   const dn = $('day-next'); if (dn) dn.onclick = () => shiftSchoolDay(1);
-} catch (e) {}
+} catch (e) { console.warn('[zaino]', e); }
 $('btn-edit').onclick = () => { state.edit = !state.edit; render(); };
 
 /* ---------- orario della settimana ---------- */
@@ -5362,7 +5362,7 @@ function sparkleBurst(x, y, count) {
     box.appendChild(el);
   }
   document.body.appendChild(box);
-  setTimeout(() => { try { box.remove(); } catch (e) {} }, 1200);
+  setTimeout(() => { try { box.remove(); } catch (e) { console.warn('[zaino]', e); } }, 1200);
 }
 
 /* ---------- splash intro + saluto orario ---------- */
@@ -5406,9 +5406,9 @@ function showSplash() {
     try {
       const logo = el.querySelector('.splash-logo');
       if (logo && typeof IMG !== 'undefined' && IMG.logo) logo.src = IMG.logo;
-    } catch (e) {}
-    try { speak(`${g.hi}, ${name}! Pronto per Zaino Hero?`); } catch (e) {}
-    try { sparkleBurst(innerWidth / 2, innerHeight * 0.35, 16); } catch (e) {}
+    } catch (e) { console.warn('[zaino]', e); }
+    try { speak(`${g.hi}, ${name}! Pronto per Zaino Hero?`); } catch (e) { console.warn('[zaino]', e); }
+    try { sparkleBurst(innerWidth / 2, innerHeight * 0.35, 16); } catch (e) { console.warn('[zaino]', e); }
   } catch (e) { console.warn('splash', e); hideSplash(); }
 }
 
@@ -5418,14 +5418,14 @@ function hideSplash() {
   el.classList.add('out');
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
-  setTimeout(() => { try { el.classList.remove('out'); } catch (e) {} }, 500);
-  try { sessionStorage.setItem('zh_splash_shown', '1'); } catch (e) {}
+  setTimeout(() => { try { el.classList.remove('out'); } catch (e) { console.warn('[zaino]', e); } }, 500);
+  try { sessionStorage.setItem('zh_splash_shown', '1'); } catch (e) { console.warn('[zaino]', e); }
 }
 
 function maybeShowSplash() {
   try {
     if (sessionStorage.getItem('zh_splash_shown') === '1') return;
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   if (calm) return;
   /* Piccolo delay così il render principale è già partito */
   setTimeout(() => {
@@ -5437,15 +5437,15 @@ try {
   const go = $('splash-go');
   if (go) go.addEventListener('click', () => {
     hideSplash();
-    try { confetti({ big: true }); } catch (e) {}
-    try { sparkleBurst(null, null, 18); } catch (e) {}
-    try { buzz([30, 40, 30]); } catch (e) {}
+    try { confetti({ big: true }); } catch (e) { console.warn('[zaino]', e); }
+    try { sparkleBurst(null, null, 18); } catch (e) { console.warn('[zaino]', e); }
+    try { buzz([30, 40, 30]); } catch (e) { console.warn('[zaino]', e); }
   });
   const splashEl = $('splash');
   if (splashEl) splashEl.addEventListener('click', (e) => {
     if (e.target === splashEl || e.target.classList.contains('splash-bg')) hideSplash();
   });
-} catch (e) {}
+} catch (e) { console.warn('[zaino]', e); }
 
 /* ---------- toast ---------- */
 let toastTimer = null;
@@ -5570,7 +5570,7 @@ try {
     k.avatar = k.gender === 'female' ? 'eroe-sognatrice' : 'eroe-mago'; k.theme = ZH_BOT_THEME[k.avatar];
     saveKids(); render(); toast('Personaggio ripristinato ✅');
   });
-} catch (e) {}
+} catch (e) { console.warn('[zaino]', e); }
 const snapshotStore = () => {
   const o = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('zaino_')) o[k] = localStorage.getItem(k); }
@@ -5698,7 +5698,7 @@ async function remoteVersion() {
       const m = (await r.text()).match(/APP_VERSION\s*=\s*'([\w.]+)'/);
       if (m) return m[1];
     }
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
   const r2 = await fetch('sw.js?_=' + Date.now(), { cache: 'no-store' });
   if (!r2.ok) throw new Error('http');
   const txt = await r2.text();
@@ -5722,7 +5722,7 @@ async function forceUpdate() {
       await Promise.all(regs.map((r) => r.unregister()));
     }
   } catch (e) { /* si ricarica comunque */ }
-  try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+  try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) { console.warn('[zaino]', e); }
   location.replace('index.html?u=' + Date.now());
 }
 async function clearCacheOnly() {
@@ -5738,7 +5738,7 @@ async function checkUpdate(silent) {
     const rv = await remoteVersion();
     if (rv && rv !== APP_VERSION) {
       /* Prima di proporre l'aggiornamento, svuota già la cache così al reload arriva il nuovo codice */
-      try { await clearAppCaches(); } catch (e) {}
+      try { await clearAppCaches(); } catch (e) { console.warn('[zaino]', e); }
       toast(`Nuova versione disponibile (v${rv}).`, { label: 'Aggiorna', fn: forceUpdate });
       return 'new';
     }
@@ -5759,14 +5759,14 @@ if (btnClearCache) btnClearCache.onclick = () => {
     if (prev && prev !== APP_VERSION) {
       /* Pulisce la cache in background SENZA ricaricare subito (evita schermata vuota / loop). */
       clearAppCaches().then(() => {
-        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) { console.warn('[zaino]', e); }
       }).catch(() => {
-        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+        try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) { console.warn('[zaino]', e); }
       });
     } else {
-      try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) {}
+      try { localStorage.setItem('zaino_last_app_ver', APP_VERSION); } catch (e) { console.warn('[zaino]', e); }
     }
-  } catch (e) {}
+  } catch (e) { console.warn('[zaino]', e); }
 })();
 
 let swReg = null, lastCheck = Date.now();
@@ -5816,7 +5816,7 @@ function renderToday() {
 try {
   const bt = $('btn-today');
   if (bt) bt.onclick = () => setSchoolDay(defaultDay());
-} catch (e) {}
+} catch (e) { console.warn('[zaino]', e); }
 setInterval(() => syncDay(true), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncDay(true); render(); } });
 addEventListener('focus', () => syncDay(true));
@@ -5836,7 +5836,7 @@ function showTab(name, force) {
   /* Barra principale: solo zaino/premi/altro. Materie/Camera si aprono da Altro (force). */
   if (!force && !['zaino', 'premi', 'altro'].includes(name)) name = 'zaino';
   if (name !== 'altro') {
-    try { lockParent(); } catch (e) {}
+    try { lockParent(); } catch (e) { console.warn('[zaino]', e); }
   }
   document.querySelectorAll('[data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== name));
   const barTab = (name === 'materie' || name === 'camera') ? 'altro' : name;
@@ -5845,7 +5845,7 @@ function showTab(name, force) {
     else b.removeAttribute('aria-current');
   });
   try { sessionStorage.setItem('zaino_tab', name); } catch (e) { /* niente */ }
-  try { window.scrollTo(0, 0); } catch (e) {}
+  try { window.scrollTo(0, 0); } catch (e) { console.warn('[zaino]', e); }
   try {
     if (name === 'camera' && typeof renderRoomSections === 'function') renderRoomSections();
     if (name === 'materie' && typeof renderSubjects === 'function') renderSubjects();
@@ -5887,7 +5887,7 @@ try {
 } catch (e) { console.warn('tab init', e); }
 /* ---------- guida passo passo (primo avvio + pulsante ❓) ---------- */
 /* Sette tappe: funzioni → profilo → materie → orario → libri → premi → fine.
-   Si può saltare in ogni momento e riaprire con ❓ (in alto) o da ⚙️ Altro. Non cancella mai i dati. */
+   Si può saltare in ogni momento e riaprire con il pulsante Guida (in alto) o da ⚙️ Altro. Non cancella mai i dati. */
 const GUIDE_KEY = 'zaino_guide_v1';
 const GUIDE_STEPS = ['intro', 'profilo', 'materie', 'orario', 'libri', 'premi', 'fine'];
 const guide = { active: false, i: 0, first: false, day: DAYS[0], theme: DEFAULT_THEME, avatar: 'eroe-mago', keepSample: false };
@@ -5932,7 +5932,7 @@ const GS = {
     title: '👋 Benvenuto in Zaino Hero!', next: 'Iniziamo ▶',
     bubble: () => 'Ciao! Sono il tuo aiutante. In pochi minuti prepariamo tutto insieme. Prima, un giro veloce di cosa sa fare Zaino Hero!',
     body: () => `<ul class="wl-list guide-feat">${GUIDE_FEATURES.map(([e, t, d]) => `<li><span aria-hidden="true">${e}</span><div><b>${t}</b> — ${d}</div></li>`).join('')}</ul>
-      <p class="muted small">Funziona anche senza internet. Puoi saltare la guida quando vuoi e riaprirla con ❓ in alto.</p>
+      <p class="muted small">Funziona anche senza internet. Puoi saltare la guida quando vuoi e riaprirla con il pulsante Guida in alto.</p>
       <div class="guide-jump"><span class="small muted">Vai subito a:</span>${GUIDE_JUMPS.map(([id, l]) => `<button type="button" class="chip-sel" data-gjump="${id}">${l}</button>`).join('')}</div>`
   },
   profilo: {
@@ -6037,7 +6037,7 @@ const GS = {
         <li><span aria-hidden="true">🎴</span><div>A <b>metà zaino</b> arriva una bustina e con lo <b>zaino pronto</b> altre due; altre ancora con i traguardi e i livelli (al massimo 3 al giorno).</div></li>
         <li><span aria-hidden="true">🎰</span><div>Con lo zaino al 100% si gioca alla <b>slot dei premi</b>: premi simbolici, privilegi e qualche premio vero.</div></li>
         <li><span aria-hidden="true">👨‍👩‍👧</span><div><b>Genitori:</b> i premi li decidete voi. Potete cambiarli o aggiungerne quando volete.</div></li></ul>
-      <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi della slot</button>
+      <button type="button" class="btn btn-gold btn-xl" data-gact="prizes">🎁 Scegli i premi dello scrigno</button>
       <label class="row gap small auto-add"><input type="checkbox" id="g-calm" ${calm ? 'checked' : ''}> <span>🌿 Modalità calma: meno animazioni, niente vibrazioni</span></label>
       <p class="muted small">💾 Ricordate la copia di sicurezza: in ⚙️ Altro → Zona genitori (tenete premuto 1,5 secondi) c’è «Salva copia dei dati».</p>`
   },
@@ -6048,7 +6048,7 @@ const GS = {
       const k = activeKid(), nMat = Object.values(subjects).reduce((a, s) => a + s.materials.length, 0);
       return `<div class="guide-sum"><img src="${IMG['avatar-' + k.avatar]}" alt="" width="64" height="64"><div><b>${esc(k.name)}</b><span class="muted small">Classe ${esc(k.cls)}</span></div></div>
         <ul class="guide-stats"><li><b>${subjNames().length}</b><span>materie</span></li><li><b>${weekHours()}</b><span>ore a settimana</span></li><li><b>${nMat}</b><span>libri e materiali</span></li></ul>
-        <p class="muted small">Puoi riaprire la guida quando vuoi con ❓ in alto o da ⚙️ Altro. Hai più figli? Ognuno ha orario, libri e premi tutti suoi.</p>
+        <p class="muted small">Puoi riaprire la guida quando vuoi con il pulsante Guida in alto o da ⚙️ Altro. Hai più figli? Ognuno ha orario, libri e premi tutti suoi.</p>
         ${kids.list.length < MAX_KIDS ? '<button type="button" class="btn btn-soft" data-gact="addkid">＋ Aggiungi un altro figlio</button>' : ''}
         <button type="button" class="btn btn-soft" data-gact="again">↺ Rivedi la guida dall’inizio</button>`;
     }
@@ -6094,7 +6094,7 @@ function guideEnd(state, quiet) {
   render();
   if (state === 'done') showTab('zaino');
   if (quiet) return;
-  toast(state === 'done' ? `Benvenuto, ${activeKid().name}! Premi «Inizia la missione» 🚀` : 'Guida saltata. La riapri quando vuoi con ❓ in alto.');
+  toast(state === 'done' ? `Benvenuto, ${activeKid().name}! Premi «Inizia la missione» 🚀` : 'Guida saltata. La riapri quando vuoi con il pulsante Guida in alto.');
 }
 
 $('guide-next').addEventListener('click', () => {
@@ -6116,8 +6116,8 @@ $('dlg-guide').addEventListener('close', () => { if (guide.active) guideEnd('ski
 /* quando si chiude lo scanner o l'editor dei materiali aperti dalla guida, la lista dei libri si aggiorna */
 ['dlg-scan', 'dlg-mat'].forEach((id) => $(id).addEventListener('close', () => { if (guide.active && $('dlg-guide').open) guideRender(true); }));
 $('dlg-kid').addEventListener('close', () => { guideKidFlow = false; });
-try { const g1 = $('btn-guide'); if (g1) g1.addEventListener('click', () => openGuide({})); } catch (e) {}
-try { const g2 = $('btn-guide-2'); if (g2) g2.addEventListener('click', () => openGuide({})); } catch (e) {}
+try { const g1 = $('btn-guide'); if (g1) g1.addEventListener('click', () => openGuide({})); } catch (e) { console.warn('[zaino]', e); }
+try { const g2 = $('btn-guide-2'); if (g2) g2.addEventListener('click', () => openGuide({})); } catch (e) { console.warn('[zaino]', e); }
 
 function guideChanged() { render(); guideRender(true); }
 function guideAddSubject(name) {
@@ -6234,11 +6234,11 @@ try { applyXmasTheme(); } catch (e) { console.warn('xmas', e); }
 try {
   const setXmasEl = $('set-xmas-mode');
   if (setXmasEl) setXmasEl.addEventListener('change', () => {
-    try { localStorage.setItem(XMAS_KEY, setXmasEl.value); } catch (e) {}
-    try { applyXmasTheme(); } catch (e) {}
-    try { toast(XMAS.on ? 'Tema Natale attivo 🎄' : 'Tema Natale spento'); } catch (e) {}
+    try { localStorage.setItem(XMAS_KEY, setXmasEl.value); } catch (e) { console.warn('[zaino]', e); }
+    try { applyXmasTheme(); } catch (e) { console.warn('[zaino]', e); }
+    try { toast(XMAS.on ? 'Tema Natale attivo 🎄' : 'Tema Natale spento'); } catch (e) { console.warn('[zaino]', e); }
   });
-} catch (e) {}
+} catch (e) { console.warn('[zaino]', e); }
 function bootApp() {
   try { lockParent(); } catch (e) { console.warn(e); }
   try { setCalm(calm); } catch (e) { console.warn(e); }
@@ -6248,7 +6248,7 @@ function bootApp() {
   try { netStatus(); } catch (e) { console.warn(e); }
   try { render(); } catch (e) {
     console.error('render failed', e);
-    try { toast('Errore caricamento interfaccia. Prova «Pulisci cache» in Altro.'); } catch (e2) {}
+    try { toast('Errore caricamento interfaccia. Prova «Pulisci cache» in Altro.'); } catch (e2) { console.warn('[zaino]', e2); }
   }
   try { catchUpBadges(); } catch (e) { console.warn(e); }
   try { albumGift(); } catch (e) { console.warn(e); }
@@ -6519,7 +6519,7 @@ function renderRoomSections() {
   const rewardsEl = document.getElementById('room-rewards-status');
   if (rewardsEl) {
     let left = typeof PACK_DAILY_CAP !== 'undefined' ? PACK_DAILY_CAP : 3;
-    try { if (typeof packRoom === 'function') left = packRoom(); } catch (e) {}
+    try { if (typeof packRoom === 'function') left = packRoom(); } catch (e) { console.warn('[zaino]', e); }
     const tickets = (typeof rewards !== 'undefined' && rewards && rewards.tickets) ? rewards.tickets : 0;
     const packs = (typeof game !== 'undefined' && game && game.packs) ? game.packs : 0;
     rewardsEl.innerHTML = '🎴 Bustine oggi: <b>' + left + '</b> ancora disponibili (max ' + (typeof PACK_DAILY_CAP !== 'undefined' ? PACK_DAILY_CAP : 3) + '/giorno) · in mano: <b>' + packs + '</b><br>🎟️ Ticket premi: <b>' + tickets + '</b>';
@@ -6648,8 +6648,8 @@ async function openRoomApprove(id) {
 function awardRoomXp(amount, reason) {
   game.xp = Math.min(1000000, (game.xp || 0) + amount);
   saveGame();
-  try { if (typeof renderGame === 'function') renderGame(); } catch (e) {}
-  try { if (typeof confetti === 'function') confetti(); } catch (e) {}
+  try { if (typeof renderGame === 'function') renderGame(); } catch (e) { console.warn('[zaino]', e); }
+  try { if (typeof confetti === 'function') confetti(); } catch (e) { console.warn('[zaino]', e); }
   toast(`+${amount} XP · ${reason} ⭐`);
 }
 
@@ -6664,7 +6664,7 @@ function awardRoomTicket(n) {
       const el = $('ticket-n'); if (el) el.textContent = String(rewards.tickets || 0);
       const el2 = $('ticket-count'); if (el2) el2.textContent = `Ticket accumulati: ${rewards.tickets}.`;
       renderMonthReward();
-    } catch (e) {}
+    } catch (e) { console.warn('[zaino]', e); }
   }
 }
 
@@ -6716,7 +6716,7 @@ async function approveRoomSection() {
   toDel.forEach((k) => idbDel(k).catch(() => {}));
   checkRoomCombo();
   renderRoomSections();
-  try { if (typeof renderGame === 'function') renderGame(); } catch (e) {}
+  try { if (typeof renderGame === 'function') renderGame(); } catch (e) { console.warn('[zaino]', e); }
   const dlg = $('dlg-room-approve');
   if (dlg && dlg.open) dlg.close();
   const dlg2 = $('dlg-room-section');
@@ -6811,5 +6811,5 @@ document.addEventListener('click', (e) => {
   if (b) setTimeout(() => { if (typeof renderRoomSections === 'function') renderRoomSections(); }, 30);
 });
 if (typeof $ === 'function' && $('room-sections')) {
-  try { renderRoomSections(); } catch (e) {}
+  try { renderRoomSections(); } catch (e) { console.warn('[zaino]', e); }
 }

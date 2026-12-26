@@ -1,0 +1,6 @@
+Zaino Hero v4
+- Home piu' compatta, contrasto dei pulsanti, intestazione
+- Niente emoji nelle scritte, nuove icone nella barra
+- Versione v4
+- Dati figurine in figurine-dati.js, errori ora visibili in console
+Caricare tutti i file. Orari, figurine e premi restano.

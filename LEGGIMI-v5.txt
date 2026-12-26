@@ -1,0 +1,5 @@
+Zaino Hero v5
+- Scrigno al posto della slot (stessi premi, una volta al giorno)
+- Livello e punti in un'unica etichetta, traguardi richiudibili
+- Ticket rinominati 'Premio dei genitori'
+Caricare tutti i file.
