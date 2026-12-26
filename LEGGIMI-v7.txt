@@ -1,0 +1,5 @@
+Zaino Hero v7
+- Si prepara solo lo zaino di oggi o domani
+- Icone 3D al posto delle emoji
+- Intestazione piu' pulita, Installa in Altro
+Caricare tutti i file e la cartella icone.

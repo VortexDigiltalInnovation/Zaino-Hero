@@ -1928,3 +1928,9 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .chest{padding-top:36px}.chest svg{overflow:visible}
 
 .tabbtn .ti img{display:block;margin:auto;filter:drop-shadow(0 3px 4px #0008)}
+
+.em{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;background:center/contain no-repeat;color:transparent;overflow:hidden;white-space:nowrap}
+#lock-note{display:none;margin:8px 0;padding:10px;border-radius:12px;background:#ffd166;color:#201400;font-weight:700}
+body.locked #lock-note{display:block}body.locked #list,body.locked #btn-mission{opacity:.55}
+.seg-btn.active,.seg button[aria-selected="true"],.seg button.on{color:#fff!important}
+.hero h2{font-size:1rem}.hero details{display:none}.day-nav{margin-top:6px}.toast{font-size:.8rem;padding:8px}
