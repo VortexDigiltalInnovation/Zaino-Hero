@@ -1,0 +1,3 @@
+Zaino Hero v6
+- Nuove icone 3D a colori nella barra (Fluent Emoji di Microsoft, MIT, pacchetto @lobehub/fluent-emoji-3d)
+Caricare tutti i file, compresa la cartella icone.

@@ -1926,3 +1926,5 @@ body:not(.simple-mode) #simple-parent-links{display:none}
 .chest{display:flex;justify-content:center;padding:12px}.chest .lid{transform-origin:20px 62px;transition:transform .5s}.chest.open .lid{transform:rotate(-28deg)}
 .chest.shake svg{animation:scrolla .25s linear infinite}@keyframes scrolla{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .chest{padding-top:36px}.chest svg{overflow:visible}
+
+.tabbtn .ti img{display:block;margin:auto;filter:drop-shadow(0 3px 4px #0008)}
